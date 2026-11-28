@@ -49,8 +49,9 @@ final class Bridge {
     private static final String LOCATE = "https://ipwho.is/?fields=success,city,latitude,longitude";
     // When the address lookup is unreachable (some DNS filters block them), the TV's time zone city.
     private static final String GEOCODE = "https://geocoding-api.open-meteo.com/v1/search?count=20&language=en&format=json&name=";
+    private static final String SEARCH = "https://geocoding-api.open-meteo.com/v1/search?count=8&language=en&format=json&name=";
     private static final String FORECAST = "https://api.open-meteo.com/v1/forecast?latitude=%.2f&longitude=%.2f"
-        + "&current=temperature_2m,weather_code,is_day&timezone=auto";
+        + "&current=temperature_2m,weather_code,is_day&daily=temperature_2m_max,temperature_2m_min&forecast_days=1&timezone=auto";
     private static final long LOCATION_MS = 24 * 3600000L, WEATHER_MS = 10 * 60000L;
     private final MainActivity activity;
     private final PackageManager pm;
@@ -62,8 +63,8 @@ final class Bridge {
         work.run();
     }, "ambient-photos"));
     private final AmbientPhotos ambient;
-    private volatile String lastWeather;
-    private volatile long weatherAt;
+    private volatile String lastWeather, lastCityWeather, lastCityKey;
+    private volatile long weatherAt, cityWeatherAt;
 
     Bridge(MainActivity activity) {
         this.activity = activity;
@@ -75,7 +76,13 @@ final class Bridge {
 
     /** Answers later through window.FoyerAndroidReply(id, json), so the page never waits on the network. */
     @JavascriptInterface public void weather(final int id) {
-        later(network, id, this::weatherReply);
+        later(network, id, () -> weatherReply(false));
+    }
+
+    /** Weather for where the TV's internet address is ("address"), or for its time zone's city only ("zone"). */
+    @JavascriptInterface public void weatherFrom(final int id, final String place) {
+        final boolean zone = "zone".equals(place);
+        later(network, id, () -> weatherReply(zone));
     }
 
     /** Google ambient photos prepared on this TV, at once: the page needs them before it reads its saved wallpaper. */
@@ -119,20 +126,74 @@ final class Bridge {
         }
     }
 
-    private String weatherReply() {
-        if (lastWeather != null && SystemClock.elapsedRealtime() - weatherAt < WEATHER_MS) return lastWeather;
-        try {
-            SharedPreferences prefs = activity.getSharedPreferences("weather", Context.MODE_PRIVATE);
-            long now = System.currentTimeMillis();
-            if (!prefs.contains("lat") || now - prefs.getLong("located", 0) > LOCATION_MS) {
-                JSONObject here = locate();
-                if (here == null) return error("Couldn't find where this TV is.");
-                prefs.edit().putFloat("lat", (float) here.getDouble("latitude")).putFloat("lon", (float) here.getDouble("longitude"))
-                    .putString("place", here.optString("place")).putString("source", here.optString("source")).putLong("located", now).apply();
+    /** Weather at a city the owner chose, to two decimals like every other request. */
+    @JavascriptInterface public void weatherAt(final int id, final double latitude, final double longitude) {
+        later(network, id, () -> {
+            if (Double.isNaN(latitude) || Double.isNaN(longitude) || Math.abs(latitude) > 90 || Math.abs(longitude) > 180) return error("That city has no location.");
+            String key = String.format(Locale.US, "%.2f,%.2f", latitude, longitude);
+            if (key.equals(lastCityKey) && lastCityWeather != null && SystemClock.elapsedRealtime() - cityWeatherAt < WEATHER_MS) return lastCityWeather;
+            try {
+                lastCityWeather = ok(reading(latitude, longitude).put("place", "").put("source", "city"));
+                lastCityKey = key;
+                cityWeatherAt = SystemClock.elapsedRealtime();
+                return lastCityWeather;
+            } catch (IOException | JSONException | RuntimeException e) {
+                return error("Weather isn't available right now.");
             }
-            JSONObject current = getJson(String.format(Locale.US, FORECAST, prefs.getFloat("lat", 0), prefs.getFloat("lon", 0))).getJSONObject("current");
-            lastWeather = ok(new JSONObject().put("temp", current.getDouble("temperature_2m")).put("code", current.getInt("weather_code"))
-                .put("day", current.optInt("is_day", 1) == 1).put("place", prefs.getString("place", "")).put("source", prefs.getString("source", "")));
+        });
+    }
+
+    /** Cities matching the letters typed in Settings → Weather, from Open-Meteo's place search. */
+    @JavascriptInterface public void cities(final int id, final String query) {
+        later(network, id, () -> {
+            String name = query == null ? "" : query.trim();
+            if (name.length() < 2 || name.length() > 40) return ok(new JSONArray());
+            try {
+                JSONArray results = getJson(SEARCH + URLEncoder.encode(name, "UTF-8")).optJSONArray("results"), out = new JSONArray();
+                for (int i = 0; results != null && i < results.length(); i++) {
+                    JSONObject r = results.getJSONObject(i);
+                    if (r.isNull("latitude") || r.isNull("longitude") || r.optString("name").isEmpty()) continue;
+                    out.put(new JSONObject().put("name", r.optString("name")).put("admin1", r.optString("admin1")).put("country", r.optString("country"))
+                        .put("latitude", r.getDouble("latitude")).put("longitude", r.getDouble("longitude")));
+                }
+                return ok(out);
+            } catch (IOException | JSONException | RuntimeException e) {
+                return error("Couldn't search right now.");
+            }
+        });
+    }
+
+    /** The current weather and today's high and low at a place. */
+    private static JSONObject reading(double latitude, double longitude) throws IOException, JSONException {
+        JSONObject forecast = getJson(String.format(Locale.US, FORECAST, latitude, longitude));
+        JSONObject current = forecast.getJSONObject("current"), daily = forecast.optJSONObject("daily");
+        JSONArray highs = daily == null ? null : daily.optJSONArray("temperature_2m_max"), lows = daily == null ? null : daily.optJSONArray("temperature_2m_min");
+        JSONObject reading = new JSONObject().put("temp", current.getDouble("temperature_2m")).put("code", current.getInt("weather_code"))
+            .put("day", current.optInt("is_day", 1) == 1);
+        if (highs != null && lows != null && !highs.isNull(0) && !lows.isNull(0)) reading.put("hi", highs.getDouble(0)).put("lo", lows.getDouble(0));
+        return reading;
+    }
+
+    private String weatherReply(boolean zoneOnly) {
+        SharedPreferences prefs = activity.getSharedPreferences("weather", Context.MODE_PRIVATE);
+        // A location found the other way is not this choice's location.
+        boolean sameChoice = prefs.getBoolean("zoneOnly", false) == zoneOnly;
+        if (!sameChoice) lastWeather = null;
+        if (sameChoice && lastWeather != null && SystemClock.elapsedRealtime() - weatherAt < WEATHER_MS) return lastWeather;
+        try {
+            long now = System.currentTimeMillis();
+            if (!sameChoice || !prefs.contains("lat") || now - prefs.getLong("located", 0) > LOCATION_MS) {
+                JSONObject here = locate(zoneOnly);
+                if (here != null) {
+                    prefs.edit().putFloat("lat", (float) here.getDouble("latitude")).putFloat("lon", (float) here.getDouble("longitude"))
+                        .putString("place", here.optString("place")).putString("source", here.optString("source")).putLong("located", now)
+                        .putBoolean("zoneOnly", zoneOnly).commit();
+                } else if (!sameChoice || !prefs.contains("lat")) {
+                    return error("Couldn't find where this TV is.");
+                }
+                // Otherwise the lookup failed today: yesterday's place is still where the TV is.
+            }
+            lastWeather = ok(reading(prefs.getFloat("lat", 0), prefs.getFloat("lon", 0)).put("place", prefs.getString("place", "")).put("source", prefs.getString("source", "")));
             weatherAt = SystemClock.elapsedRealtime();
             return lastWeather;
         } catch (IOException | JSONException | RuntimeException e) {
@@ -141,8 +202,8 @@ final class Bridge {
     }
 
     /** {latitude, longitude, place, source}: the internet address first, then the time zone's city. */
-    private static JSONObject locate() throws JSONException {
-        try {
+    private static JSONObject locate(boolean zoneOnly) throws JSONException {
+        if (!zoneOnly) try {
             JSONObject here = getJson(LOCATE);
             if (here.optBoolean("success")) return here.put("place", here.optString("city")).put("source", "address");
         } catch (IOException | JSONException ignored) {

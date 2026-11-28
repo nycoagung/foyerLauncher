@@ -342,7 +342,8 @@ try {
     check('Delayed catalogue safely fills reopened view', (await call('where')).view === 'apps' && (await state()).catalog.ids.includes(EXTRA) && (await call('where')).focusCount === 1);
   });
   await run('Immediate edits, undo, move cancellation and limits', async () => {
-    await page(); await editor();
+    const THIRTEENTH = 'ZyXwVu9876.Thirteenth';
+    await page({ catalog: CATALOG.concat([{ id: THIRTEENTH, name: 'Thirteenth', show: true, iconPath: '' }]) }); await editor();
     const start = (await state()).dock;
     await remove('netflix');
     check('Remove persists membership and keeps installation', !(await stored()).dock.includes('netflix') && (await current.evaluate(() => __tv.catalog.some(a => a.id === 'org.tizen.netflix-app'))));
@@ -354,9 +355,12 @@ try {
     await act('editor.move.netflix'); await nav('down', 'ok');
     const moved = start.slice(); [moved[1], moved[2]] = [moved[2], moved[1]];
     check('Placed move persists immediately', same((await stored()).dock, moved));
-    await act('editor.add.' + EXTRA); check('Nine-app cap prevents addition', (await state()).dock.length === 9 && !(await state()).dock.includes(EXTRA));
-    await remove('stremio'); await act('editor.add.' + EXTRA);
-    check('Native app can be pinned with stable ID', (await stored()).dock.includes(EXTRA) && (await state()).dock.length === 9);
+    for (const id of [SPOTIFY, '5b8c3eb16b.BeamCTVDev', THIRTEENTH]) await act('editor.add.' + id);
+    const twelfth = await current.evaluate(() => { const r = document.querySelector('.er-rm.is-focus').getBoundingClientRect(), s = document.getElementById('stage').getBoundingClientRect(); return { visible: getComputedStyle(document.querySelector('.er-rm.is-focus').parentNode).visibility, inside: r.top >= s.top && r.bottom <= s.bottom }; });
+    check('Home takes twelve apps and the editor follows the twelfth', (await state()).dock.length === 12 && (await state()).focusAction === 'editor.remove.' + THIRTEENTH && twelfth.visible === 'visible' && twelfth.inside, twelfth);
+    await act('editor.add.' + EXTRA); check('Twelve-app cap prevents addition', (await state()).dock.length === 12 && !(await state()).dock.includes(EXTRA));
+    await remove(THIRTEENTH); await act('editor.add.' + EXTRA);
+    check('Native app can be pinned with stable ID', (await stored()).dock.includes(EXTRA) && (await state()).dock.length === 12);
     check('Native pin retains readable metadata for failed discovery', (await stored()).appRecords.some(a => a.id === EXTRA && a.name === UNSAFE_NAME));
     await current.reload(); await ready(); check('Native pin survives reload', (await state()).dock.includes(EXTRA));
     await editor(); const ids = (await state()).dock;
@@ -630,7 +634,7 @@ try {
     for (const width of [1920, 1280]) {
       await current.setViewportSize({ width, height: width * 9 / 16 });
       await current.waitForFunction(w => Math.abs(document.getElementById('stage').getBoundingClientRect().width - w) < 1, width);
-      for (const name of ['background', 'layout', 'typography', 'focus', 'samsung', 'rotation']) {
+      for (const name of ['background', 'layout', 'typography', 'focus', 'clock', 'samsung', 'rotation']) {
         await group(name === 'rotation' ? 'background' : name);
         if (name === 'rotation') await act('background.rotation');
         const geometry = await current.evaluate(() => {
@@ -865,6 +869,100 @@ try {
     await current.keyboard.up('Escape'); await current.keyboard.press('Escape');
     check('Released Back reaches Home', (await call('where')).view === 'home');
   });
+  await run('Clock format, date and idle dimming', async () => {
+    await page({ minuteMs: 60 }); await group('clock');
+    check('Clock starts as 12-hour with AM or PM', /\d:\d\d(AM|PM)$/.test((await current.locator('#caption .clock').innerText()).trim()) && await current.locator('#caption .date-line').count() === 0);
+    await act('choice.clock.24'); await act('choice.date.on');
+    const clock = (await current.locator('#caption .clock').innerText()).trim(), date = (await current.locator('#caption .date-line').innerText()).trim();
+    check('24-hour clock drops AM and PM', /^\d{1,2}:\d\d$/.test(clock) && (await stored()).look.clock === '24', clock);
+    check('Date line shows the day, date and month', /^[A-Z][a-z]+day \d{1,2} [A-Z][a-z]+$/.test(date) && (await stored()).look.date === 'on', date);
+    await act('choice.idle.5'); await scene('settings');
+    await current.waitForTimeout(450);
+    check('Home does not dim behind a panel', !(await state()).idle);
+    await scene('home'); await current.waitForFunction(() => FoyerQA.state().idle);
+    await current.waitForTimeout(600);
+    const dim = await current.evaluate(() => ({ cls: document.getElementById('stage').className, dock: getComputedStyle(document.getElementById('dock')).opacity, clock: document.querySelector('#caption .clock').getBoundingClientRect().width > 0 }));
+    check('Idle Home fades everything but the clock', / is-idle idle-at-[0-3]/.test(dim.cls) && dim.clock && dim.dock === '0', dim);
+    const inked = await current.evaluate(() => [...new Set((window.FoyerWallpapers || []).filter(w => w.clockInk || w.dockClockInk).map(w => w.id).slice(0, 1)
+      .concat(Object.keys(window.FoyerAdaptiveInk || {}).filter(id => { const p = FoyerAdaptiveInk[id]; return !p.locked && [p.tl, p.tr].some(z => z && z.pol === 'dark'); }).slice(0, 2)))]);
+    for (const layout of ['dock', 'list']) for (const id of inked) {
+      await current.keyboard.press('ArrowDown'); await look({ wall: id, layout }); await call('nav', []); await current.waitForFunction(() => FoyerQA.state().idle);
+      const ink = await current.evaluate(() => [...document.querySelectorAll('#caption .clock, #caption .cap-line')].map(e => getComputedStyle(e).color));
+      check('Idle clock is pale over the dark veil on ' + id + ' ' + layout, ink.length >= 2 && ink.every(c => c === 'rgba(255, 255, 255, 0.66)'), ink);
+    }
+    const callsBefore = await current.evaluate(() => __tv.calls.length);
+    await current.keyboard.press('Enter');
+    check('The first button only wakes Home', !(await state()).idle && (await current.evaluate(() => __tv.calls.length)) === callsBefore && (await call('where')).view === 'home');
+    await current.reload(); await ready();
+    check('Clock choices survive a restart', (await state()).look.clock === '24' && (await state()).look.date === 'on' && (await state()).look.idle === '5');
+  });
+  await run('Lift styles leave ordinary focus as it was', async () => {
+    await page(); await look({ layout: 'list', focus: 'glass' }); await scene('home');
+    await nav('down'); await current.waitForTimeout(400);
+    const plates = await current.evaluate(() => [...document.querySelectorAll('#phScene > .ph-plate')].map(p => ({ cls: p.className, opacity: getComputedStyle(p).opacity })));
+    check('List Glass shows one focus plate after a move', plates.filter(p => p.opacity === '1').length === 1 && plates.some(p => /is-outgoing/.test(p.cls) && p.opacity === '0'), plates);
+    await look({ layout: 'dock', focus: 'type' }); await scene('home'); await current.waitForTimeout(300);
+    const mark = await current.evaluate(() => getComputedStyle(document.querySelector('#track .tile.is-focus .mark')).transform);
+    check('Dock Type focus does not move the icon by itself', mark === 'none', mark);
+    await call('hold'); await current.waitForTimeout(300);
+    const lifted = await current.evaluate(() => getComputedStyle(document.querySelector('#track .tile.is-lifted .mark')).transform);
+    check('A lifted Type tile keeps its icon still too', lifted === 'none', lifted);
+  });
+  await run('Older and damaged saves read safely', async () => {
+    await page(); const fresh = (await state()).look;
+    check('A 1.0.1 save gets the original clock, order and idle', fresh.clock === '12' && fresh.date === 'off' && fresh.order === 'manual' && fresh.idle === 'off' && fresh.place === 'address' && same((await state()).committed.used, {}));
+    await closePage();
+    await page({ seed: { ...baseline(), look: { clock: '24', order: 'recent', idle: '99', date: 'ON', place: 'city' }, city: { name: '<img src=x onerror="window.__cityXss=1">', latitude: '1', longitude: 2 },
+      used: { netflix: 'soon', youtube: 5, __proto__: 9, constructor: 3, nosuchapp: 7 } } });
+    const s = await state();
+    check('Unknown values fall back and known ones are kept', s.look.clock === '24' && s.look.order === 'recent' && s.look.idle === 'off' && s.look.date === 'on', s.look);
+    check('A city without the adapter or a location is dropped with its choice', s.look.place === 'address' && s.committed.city === null && !(await current.evaluate(() => window.__cityXss)));
+    check('Only real last-opened times are kept', same(s.committed.used, { youtube: 5 }) && s.shownHome[0] === 'youtube', s.committed.used);
+  });
+  await run('Recently used order', async () => {
+    await page(); const arranged = (await state()).dock;
+    await group('layout'); await act('choice.order.recent'); await scene('home');
+    check('Recently used starts in the arranged order', same((await state()).shownHome, arranged));
+    await act('home.app.youtube'); await current.waitForFunction(() => __tv.calls.length === 1);
+    check('The app just opened comes first, and stays selected', (await state()).shownHome[0] === 'youtube' && (await state()).selected === 'youtube' && (await current.locator('#track .tile.is-focus').getAttribute('data-action')) === 'home.app.youtube');
+    check('The arranged order is kept for the editor', same((await stored()).dock, arranged) && typeof (await stored()).used.youtube === 'number');
+    await current.reload(); await ready();
+    check('Recently used order survives a restart', (await state()).shownHome[0] === 'youtube' && same((await state()).dock, arranged));
+    await group('layout'); await act('choice.order.manual'); await scene('home');
+    check('As arranged puts the order back', same((await state()).shownHome, arranged));
+  });
+  await run('Hold OK moves or removes a Home app in place', async () => {
+    await page(); const start = (await state()).dock;
+    await current.keyboard.press('Enter'); await current.waitForFunction(() => __tv.calls.length === 1);
+    check('A short OK still opens the app', (await current.evaluate(() => __tv.calls[0].id)) === 'org.tizen.netflix-app' && !(await state()).lift);
+    await current.waitForFunction(() => !document.querySelector('.is-press'));
+    await current.keyboard.down('Enter'); await current.waitForFunction(() => FoyerQA.state().lift);
+    check('Holding OK picks the app up without opening it', (await state()).lift.id === 'netflix' && (await current.evaluate(() => __tv.calls.length)) === 1 && await current.locator('#track .tile.is-lifted').count() === 1 && /Left\/Right move/.test(await current.locator('#caption .lift-hint').innerText()));
+    await current.keyboard.up('Enter'); await current.keyboard.press('ArrowRight');
+    check('Moving does not save until placed', same((await stored()).dock, start) && (await state()).lift.order[2] === 'netflix');
+    await current.keyboard.press('Enter');
+    const moved = start.slice(); [moved[1], moved[2]] = [moved[2], moved[1]];
+    check('OK places the app and saves the order', !(await state()).lift && same((await stored()).dock, moved) && (await state()).selected === 'netflix');
+    await call('hold'); await current.keyboard.press('ArrowLeft'); await current.keyboard.press('Escape');
+    check('Back puts a lifted app back', !(await state()).lift && same((await stored()).dock, moved) && (await call('where')).view === 'home');
+    await call('hold'); await current.keyboard.press('ArrowRight'); await current.evaluate(() => { __failWrites = true; });
+    await current.keyboard.press('Enter');
+    check('A failed save keeps the app lifted and says so', (await state()).lift && /Couldn’t save/.test(await current.locator('#caption .lift-hint').innerText()) && same((await stored()).dock, moved));
+    await current.keyboard.press('Escape'); await current.evaluate(() => { __failWrites = false; });
+    check('Back after a failed save leaves no error on Home', !(await state()).lift && (await state()).error === null && same((await state()).dock, moved) && await current.locator('#focusStatus.is-on').count() === 0);
+    await current.evaluate(() => __setHidden(true)); await call('hold'); await current.evaluate(() => { __setHidden(true); __setHidden(false); });
+    check('Leaving the launcher puts a lifted app back', !(await state()).lift);
+    await call('hold'); await current.keyboard.press('ArrowUp');
+    check('Up takes the lifted app off Home into Recently removed', !(await stored()).dock.includes('netflix') && (await stored()).recent[0] === 'netflix' && (await call('where')).focusCount === 1);
+    await look({ layout: 'list' }); await call('hold');
+    const held = (await state()).lift.id;
+    check('List lifts the row and says how to move it', await current.locator('#phRows .ph-row.is-lifted').count() === 1 && /Up\/Down move/.test(await current.locator('#caption .lift-hint').innerText()));
+    await current.keyboard.press('ArrowRight');
+    check('Right removes in List', !(await stored()).dock.includes(held));
+    await look({ order: 'recent' }); await call('hold'); const fixed = (await state()).dock;
+    await current.keyboard.press('ArrowDown'); await current.keyboard.press('Enter');
+    check('Recently used order cannot be rearranged by hand', same((await stored()).dock, fixed) && !(await state()).lift);
+  });
   await run('Rotation pauses and warm return', async () => {
     await page({ minuteMs: 120 });
     await group('background'); await act('background.rotation'); await act('rotation.5'); await scene('home');
@@ -915,4 +1013,5 @@ finally {
   writeFileSync(out + 'checks.json', JSON.stringify(report, null, 2) + '\n');
 }
 console.log(report.checks.filter(c => c.passed).length + ' checks passed; ' + report.failures.length + ' failure(s). Report: .local/qa/checks.json');
+if (process.env.CHECK_SECTION && !report.checks.some(c => c.section && c.section !== 'Run integrity')) { console.error('CHECK_SECTION matched no section; nothing was checked.'); process.exitCode = 1; }
 if (report.failures.length) process.exitCode = 1;

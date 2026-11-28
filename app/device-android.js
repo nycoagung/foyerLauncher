@@ -125,8 +125,10 @@
   }
   // Like the shell: the internet address first, then the city of this time zone (some DNS filters
   // block address lookups). Results must share the zone: Sydney, Nova Scotia is not Australia/Sydney.
-  function previewLocate(done) {
-    getJson('https://ipwho.is/?fields=success,city,latitude,longitude', function (err, here) {
+  function previewLocate(place, done) {
+    if (place === 'zone') { zoneCity({ message: 'Location unavailable.' }, null); return; }
+    getJson('https://ipwho.is/?fields=success,city,latitude,longitude', zoneCity);
+    function zoneCity(err, here) {
       var zone = window.Intl && Intl.DateTimeFormat().resolvedOptions().timeZone || '', city = zone.split('/').pop().replace(/_/g, ' ');
       if (!err && here && here.success) { done(null, { latitude: here.latitude, longitude: here.longitude, place: here.city || '', source: 'address' }); return; }
       if (zone.indexOf('/') < 0 || zone.indexOf('Etc/') === 0) { done({ message: 'Location unavailable.' }); return; }
@@ -135,18 +137,35 @@
         if (err2 || !match) { done(err2 || { message: 'Location unavailable.' }); return; }
         done(null, { latitude: match.latitude, longitude: match.longitude, place: match.name, source: 'timezone' });
       });
-    });
+    }
   }
-  function previewWeather(done) {
-    previewLocate(function (err, here) {
+  function previewWeather(place, city, done) {
+    if (city) { forecast(null, { latitude: city.latitude, longitude: city.longitude, place: city.name, source: 'city' }); return; }
+    previewLocate(place, forecast);
+    function forecast(err, here) {
       if (err) { done(err); return; }
       getJson('https://api.open-meteo.com/v1/forecast?latitude=' + here.latitude.toFixed(2) + '&longitude=' + here.longitude.toFixed(2)
-        + '&current=temperature_2m,weather_code,is_day&timezone=auto', function (err2, forecast) {
-        var now = forecast && forecast.current;
+        + '&current=temperature_2m,weather_code,is_day&daily=temperature_2m_max,temperature_2m_min&forecast_days=1&timezone=auto', function (err2, forecast) {
+        var now = forecast && forecast.current, daily = forecast && forecast.daily || {};
         if (err2 || !now) { done(err2 || { message: 'No weather reported.' }); return; }
-        done(null, { temp: now.temperature_2m, code: now.weather_code, day: now.is_day === 1, place: here.place, source: here.source });
+        done(null, { temp: now.temperature_2m, code: now.weather_code, day: now.is_day === 1, place: here.place, source: here.source,
+          hi: (daily.temperature_2m_max || [])[0], lo: (daily.temperature_2m_min || [])[0] });
       });
-    });
+    }
+  }
+  // Places matching the letters typed, from Open-Meteo's place search: done(err, [{ name, region, country, latitude, longitude }]).
+  function cityList(results) {
+    return (results || []).map(function (r) { return { name: r.name, region: r.admin1 || r.region || '', country: r.country || '', latitude: r.latitude, longitude: r.longitude }; });
+  }
+  function cities(query, done) {
+    var id;
+    if (preview) {
+      getJson('https://geocoding-api.open-meteo.com/v1/search?count=8&language=en&format=json&name=' + encodeURIComponent(query), function (err, found) { done(err, err ? null : cityList(found && found.results)); });
+      return;
+    }
+    id = nextReply++; replies[id] = function (err, value) { done(err, err ? null : cityList(value)); };
+    setTimeout(function () { if (replies[id]) { delete replies[id]; done({ message: 'The search took too long.' }); } }, 20000);
+    try { bridge.cities(id, query); } catch (err) { delete replies[id]; done(failure(err)); }
   }
   // Google's ambient "Featured photos", streamed at random and given FoyerLauncher's materials by the
   // shell (AmbientPhotos.java). Ink values become class names, so only known ones pass.
@@ -173,12 +192,18 @@
     setTimeout(function () { if (replies[id]) { delete replies[id]; done({ message: 'Google’s photo took too long.' }); } }, 120000);
     try { bridge.ambient(id, current || ''); } catch (err) { delete replies[id]; done(failure(err)); }
   }
-  function weather(done) {
+  // place: 'address' finds the TV from its internet address first; 'zone' uses the city of its time zone only.
+  function weather(done, place, city) {
     var id;
-    if (preview) { previewWeather(done); return; }
+    if (preview) { previewWeather(place, city, done); return; }
     id = nextReply++; replies[id] = done;
     setTimeout(function () { if (replies[id]) { delete replies[id]; done({ message: 'The weather took too long.' }); } }, 30000);
-    try { bridge.weather(id); } catch (err) { delete replies[id]; done(failure(err)); }
+    try {
+      if (city && typeof bridge.weatherAt === 'function') bridge.weatherAt(id, city.latitude, city.longitude);
+      else if (typeof bridge.weatherFrom === 'function') bridge.weatherFrom(id, place === 'zone' ? 'zone' : 'address');
+      else bridge.weather(id);
+    }
+    catch (err) { delete replies[id]; done(failure(err)); }
   }
   function home(done) { call('systemHome', [], done); }
   function settings(done) { call('settings', [], done); }
@@ -191,6 +216,7 @@
     launch: launch, launchApp: launchApp, home: home, settings: settings, apps: apps,
     inputs: inputs, openInput: openInput, primary: PRIMARY, brands: brands, labels: LABELS, brandOf: brandOf,
     weather: preview || typeof bridge.weather === 'function' ? weather : null,
+    cities: preview || typeof bridge.cities === 'function' && typeof bridge.weatherAt === 'function' ? cities : null,
     walls: bridge && typeof bridge.ambientList === 'function' ? walls : null,
     ambient: bridge && typeof bridge.ambient === 'function' ? ambient : null
   };

@@ -4,6 +4,32 @@ All notable changes to this app will be documented in this file.
 
 ---
 
+## [Unreleased]
+
+### Added
+- **Hold OK on a Home app to move or remove it in place.** About 0.6 s picks the app up: move along the row, OK places, Up (Dock) or Right (List) takes it off Home, Back cancels. A short OK opens the app on release. 9 browser checks.
+- **Clock settings** (Settings → Clock): 12-hour or 24-hour, an optional date line, and **Dim Home when idle** (5 or 15 minutes), which fades Home to a clock that moves each minute until a button is pressed. 7 browser checks.
+- **Recently used order** (Settings → Layout → App order): the app opened last comes first. The arranged order is kept and still edited in Apps on Home. Stored as the `order` look plus a `used` map of last-opened times. 5 browser checks.
+- **Home holds twelve apps** (was nine). The editor's On Home column scrolls with focus past nine.
+- **Inputs on Home** (Android): the TV's inputs are listed with the apps in All apps and the editor, so HDMI 1 can be a Home tile. Saved as an app record with the input's own ID. 5 Android checks.
+- **Weather** (Android): today's high and low after the condition; Location from → Time zone for a connection that places the TV in the wrong town (`FoyerAndroid.weatherFrom`); and Location from → City, a remote-driven letter grid that searches Open-Meteo's place search and saves the city you pick (`FoyerAndroid.cities`, `weatherAt`). The privacy policy names the new request. 8 Android checks. A failed daily location lookup now keeps the last known place. 3 Android checks.
+
+### Fixed
+- **A setup interrupted part-way can still be undone.** `debloat/debloat.sh` rewrites the TV's `restore-my-tv.sh` as each app is recorded, not only at the end, so a connection lost mid-run no longer leaves hidden apps without a restore script. New fake-TV test.
+- **`android/install.sh` no longer reports the Home button service as on when the TV never started it.** The check ignored that Android's accessibility report repeats the setting just written; it now reads the whole report and skips that line. The fake TV prints that line too.
+- None of the new Home features (hold OK, idle dimming, the city grid) has been confirmed on a TV remote yet.
+- **Android app:** a missing WebView (while Play updates it) hands over to the TV's home instead of crashing, as intended; Home pressed while FoyerLauncher is showing returns to its main screen on Android 8 and 9 too; a Google ambient photo that fails to render no longer leaves partial files in the cache. Not yet confirmed on a TV.
+- A TV's generated restore script printed a line of code at the end of `--help`.
+- The Inputs sheet wraps onto further rows when a TV reports more inputs than fit across the screen.
+- `scripts/preview.py` skips a reverse-DNS lookup at start that could take longer than the browser checks wait, failing them before any check ran.
+- `scripts/marks-from-tv.mjs` stops on an unknown option or an empty `--remove` instead of going on to read the TV; `build-icon-metrics.mjs` removes a stale `local/marks.js` when no marks are left.
+
+### Changed
+- Removed the unused arrange mode from the shared UI (`app/main.js`, `app/style.css`, `app/index.html`): about 9 KB of CSS and 100 lines of script the TV no longer parses. No behaviour change.
+- `npm run check` also compares the Android manifest's version; the public export skips hidden and backup files under `app/` and only replaces the previous widget once the new one has passed; `CHECK_SECTION` matching nothing is a failure.
+
+---
+
 ## [1.0.1] - 2026-10-25
 
 ### Security

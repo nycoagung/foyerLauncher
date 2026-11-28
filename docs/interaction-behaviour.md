@@ -5,22 +5,24 @@
 - Dock: Left/Right scrolls the apps without wrapping. Up enters the top-right controls, starting with Art Mode or the last selected control. Left/Right moves between Art Mode, All apps and Settings. Down or Back returns to the selected app. The clock is at the top left.
 - List: Up/Down scrolls the apps without wrapping. Right enters the bottom-right controls, aligned with the clock above. Up/Down moves between Art Mode, All apps and Settings. Left or Back returns to the selected app. The list fades at both ends as it scrolls.
 - OK opens the selected item. Focus alone never launches an app.
+- Holding OK on a Home app for about 0.6 seconds picks it up where it is, without opening it. Along the row (Left/Right in Dock, Up/Down in List) moves it; OK places it and saves the order; Up in Dock or Right in List takes it off Home into Recently removed; Back puts it back. Nothing is saved until OK or the removal. A line under the clock names these keys while an app is held. With the Recently used order an app can be removed this way but not moved. A short OK opens the app when the button is released. Leaving the launcher while an app is held puts it back.
 - Icons-only apps and controls reveal their names when focused. App presentation and control presentation are independent.
 - Back from the app list or Dock opens a choice to stay or open Samsung Home.
 - A panel keeps focus within its own controls. Back closes one panel at a time.
-- Returning to the running launcher keeps the selected app or panel item. There is no auto-return timer. Held OK and Back keys act once until the key is released.
+- Returning to the running launcher keeps the selected app or panel item. There is no auto-return timer. Held OK and Back keys act once until the key is released; on a Home app a held OK picks the app up instead.
 
 ## Settings and appearance
 
-Settings opens a grouped overview: Background, Layout, Typography, Focus, Weather (Android only), Apps on Home, Samsung (Google TV on Android) and About. OK opens a group. Appearance groups use a two-pane screen with visible choices on the left and the committed Home preview on the right.
+Settings opens a grouped overview: Background, Layout, Typography, Focus, Clock, Weather (Android only), Apps on Home, Samsung (Google TV on Android) and About. OK opens a group. Appearance groups use a two-pane screen with visible choices on the left and the committed Home preview on the right.
 
 | Group | Choices |
 | --- | --- |
 | Background | Photo, Light, Dark; Wallpaper and Rotation when Photo is active. On Android, Wallpaper → Photos chooses FoyerLauncher's photographs or Google ambient |
-| Layout | List or Dock; independent Text, Icons or Both choices for apps and Home controls |
+| Layout | List or Dock; independent Text, Icons or Both choices for apps and Home controls; App order As arranged or Recently used |
 | Typography | Manrope, Neue Montreal, Mori, Pangram Sans, Geist, Roboto and Newsreader, when available; App name size Small, Medium or Large |
 | Focus | Type or Glass; Soft, Frost or Clear tint material; Photo appearance Auto, Light or Dark (inactive without a Photo background) |
-| Weather | On or Off; °C or °F. Android only; units are inactive while weather is off |
+| Clock | 12-hour or 24-hour; Date under the clock Off or On; Dim Home when idle Off, After 5 minutes or After 15 minutes |
+| Weather | On or Off; °C or °F; Location from Automatic, Time zone or City, with a row to choose the city. Android only; units and location are inactive while weather is off |
 | Apps on Home | Membership and arrangement editor |
 | Samsung | Samsung Home and TV settings |
 | About | Version and What's New, Privacy Policy, and links shown as QR codes |
@@ -45,14 +47,14 @@ The five-column grid scrolls with remote focus. OK launches an app; its On Home 
 
 ## Apps on Home
 
-Open the editor from Settings or All apps. On Home shows the current order on the left. Not on Home shows Recently removed first, followed by other installed apps on the right. Home holds one to nine apps.
+Open the editor from Settings or All apps. On Home shows the current order on the left. Not on Home shows Recently removed first, followed by other installed apps on the right. Home holds one to twelve apps; with more than nine, the On Home column scrolls with focus. On Android the TV's inputs (HDMI 1 and so on) are listed with the apps in All apps and the editor, so an input can be put on Home; OK on it switches the TV to that input.
 
 - Reorder: OK on an app name picks it up. Up/Down moves it. OK places it and saves the order. Back puts an unplaced app back without saving that move.
 - Remove: Right from an app name reaches Remove from Home. OK saves the removal and moves focus to the same app in Recently removed. The app stays installed.
 - Add: OK on an app in Not on Home adds it and saves. A recently removed app returns to its previous position within the editing session; another app is added at the end. Focus follows the app to its Remove from Home control, so another OK can reverse the addition.
 - Undo reverses a completed addition, removal or reorder from the current editing session. Done or Back closes the editor and keeps completed changes. Undo history ends when the editor closes.
 
-Removing the last Home app or adding a tenth app is prevented. A failed storage write keeps the committed choices and order, with a retry message. Saved native app IDs and names survive a restart or a failed catalogue refresh.
+Removing the last Home app or adding a thirteenth app is prevented. A failed storage write keeps the committed choices and order, with a retry message. Saved native app IDs and names survive a restart or a failed catalogue refresh.
 
 ## Art Mode and Samsung screens
 
@@ -85,12 +87,18 @@ On Samsung, the native Home operation and startup configuration are separate fro
 
 ## Clock and rendering
 
-Both layouts show the TV's local time in 12-hour format with a smaller AM/PM, without seconds. It updates at the minute boundary and on return to the launcher. No date or clock panel is shown.
+Both layouts show the TV's local time without seconds, in 12-hour format with a smaller AM/PM or in 24-hour format (Settings → Clock). It updates at the minute boundary and on return to the launcher. Date under the clock adds a line such as Saturday 28 November.
+
+Recently used (Settings → Layout → App order) shows Home with the app opened last first; apps never opened keep their arranged order after those. Only the display changes: Apps on Home keeps and edits the arranged order, and As arranged returns to it.
+
+Dim Home when idle fades Home to its clock, date and weather over a darkened background after 5 or 15 minutes without a button press while Home is showing. The clock moves to another part of the screen each minute. The first button press only brings Home back. Panels, a held app and time in other apps do not count; wallpaper rotation continues. The TV's own screensaver is separate and may start first.
 
 App name size scales List and Dock names, and the focused name in Icons display, by 0.85, 1 or 1.15 around each name's own centre. Medium is the original design; font metrics are still measured at the design sizes.
 
 On Android, Background → Wallpaper → Photos can switch to Google's ambient-mode Featured photos, streamed at random from the unofficial Chromecast backdrop feed. Nothing is collected: the shell downloads one photo when the wallpaper changes, renders its thumbnail, panel and four materials with the `build-materials.mjs` recipe plus clock and corner ink from its brightness, and prepares the following photo ahead so a change, even every minute, never waits. Only three stay on the TV, in its cache: the photo on screen, the one before it and the next. Rendering runs in the background on the TV (about three seconds a photo), never on the page's animation path. In Google mode the Wallpaper row shows the current photographer and OK streams another photo instead of opening the picker; Rotation and Each time Home opens stream a new photo too. Until the first photo arrives the current wallpaper stays.
 
-On Android, a weather line under the clock shows the current temperature and condition. The shell fetches it, so the page stays offline: the location comes from the TV's internet address once a day (ipwho.is), or, when that is unreachable, from the city of the TV's time zone (Open-Meteo geocoding, matched on the same zone). Open-Meteo then gets coordinates rounded to two decimals, at most every ten minutes. Readings are in °C and converted for display. A failed reading shows nothing and retries after two minutes; a reading older than two hours is hidden. Weather → Off stops the requests.
+On Android, a weather line under the clock shows the current temperature and condition. The shell fetches it, so the page stays offline: the location comes from the TV's internet address once a day (ipwho.is), or, when that is unreachable, from the city of the TV's time zone (Open-Meteo geocoding, matched on the same zone). Open-Meteo then gets coordinates rounded to two decimals, at most every ten minutes. Readings are in °C and converted for display. Today's high and low follow the condition when Open-Meteo reports them. Location from → Time zone skips the internet-address lookup and uses the time zone's city, for a connection that places the TV in the wrong town.
+
+Location from → City uses a city the owner picks. The city row (or City itself, when none is set) opens Weather city: a grid of letters, Space and Delete on the left and up to six matching places on the right. OK on a letter types it; after two letters the shell asks Open-Meteo's place search once typing pauses for half a second. Each new letter clears the places shown until the new ones arrive. Right from the last letter column reaches the results, Left returns to the letters, and OK on a place saves it, returns to Weather and asks for that city's weather. Back leaves without changing anything. The chosen city's name, region, country and coordinates (two decimals) are stored with the preferences. A failed reading shows nothing and retries after two minutes; a reading older than two hours is hidden. Weather → Off stops the requests.
 
 Photographic materials and blurred panel backgrounds are generated before packaging (for Google ambient photos, by the Android shell when each photo arrives) and stay aligned with the full-screen image. Photo colour and contrast metadata are also prepared offline. Navigation does not sample image pixels, run an optics engine or apply live backdrop blur. Flat backgrounds use matching light or dark panel colours. Focus feedback uses transforms and opacity; reduced motion removes animated scaling and movement while retaining opacity feedback.

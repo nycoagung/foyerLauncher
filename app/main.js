@@ -4,14 +4,14 @@
 
   /* ---------- Bundled data ---------- */
   var ASSETS = 'assets/', ICONS = ASSETS + 'icons/', WP = ASSETS + 'wallpapers/';
-  var CAP = 9, SCRIM_Y = 560;
+  var CAP = 12, SCRIM_Y = 560, HOLD_MS = 600;
   var DOCK_MODES = { both: { tw: 288, th: 200, pitch: 296 }, text: { tw: 288, th: 104, pitch: 296 }, icons: { tw: 176, th: 144, pitch: 184 } };
   var GRID_ROW = 240, GRID_COL = 344, COLS = 5;
-  var ED_ROW = 80, ED_SEP = 56, ED_VIEW = 752, STRIP_PITCH = 188;
-  var PH_TOP = 220, PH_PITCH = 128, PH_FULL = 5, PH_HEIGHT = 944, PH_COMPACT_TOP = 144, PH_COMPACT_PITCH = 88, PH_COMPACT_VISIBLE = 9;
+  var ED_ROW = 80, ED_SEP = 56, ED_VIEW = 752, ED_HOME_VISIBLE = 9;
+  var PH_TOP = 220, PH_PITCH = 128, PH_FULL = 5, PH_HEIGHT = 944;
   var WALL_VISIBLE = 6, WALL_ROW = 92, WALL_DELAY = 200;
   var KEYS = { 37: 'left', 38: 'up', 39: 'right', 40: 'down', 13: 'ok', 27: 'back', 8: 'back', 10009: 'back', 461: 'back' };
-  var FULL = 'Home holds nine apps. Remove one first.', LAST = 'Home needs one app';
+  var FULL = 'Home holds twelve apps. Remove one first.', LAST = 'Home needs one app';
 
   // A platform adapter may supply its own default apps, extra marks and labels.
   var DEVICE = window.FoyerDevice || {}, LABELS = DEVICE.labels || {}, EXTRA_MARKS = DEVICE.brands || ['hbomax', 'spotify', 'tubi'];
@@ -51,22 +51,22 @@
     newsreader: { name: 'Newsreader', family: 'Study Newsreader', display: 400, ui: 400, clock: 400 }
   };
   var PRIVATE_FONTS = window.FoyerPrivateFontIDs || [], fontMetrics = {}, unavailableFonts = {}, widthCache = {}, fontsReady = false;
-  var LOOK_KEYS = ['bg', 'layout', 'apps', 'font', 'controls', 'focus', 'material', 'size', 'weather', 'units', 'photos', 'appearance'];
   var LOOK_VALUES = { bg: ['dark', 'light', 'photo'], layout: ['list', 'dock'], apps: ['icons', 'both', 'text'], font: Object.keys(FONTS).filter(function (id) { return id === 'manrope' || PRIVATE_FONTS.indexOf(id) >= 0; }), controls: ['icons', 'both', 'text'], focus: ['type', 'glass'], material: ['soft', 'frost', 'tint'],
-    size: ['small', 'medium', 'large'], weather: ['on', 'off'], units: ['c', 'f'], photos: ['builtin', 'google'], appearance: ['auto', 'light', 'dark'] };
-  var LOOK_NAMES = { bg: 'Background', layout: 'Layout', apps: 'Apps', font: 'Font', controls: 'Home controls', focus: 'Focus', material: 'Material', size: 'Text size', weather: 'Weather', units: 'Temperature', photos: 'Photos', appearance: 'Photo appearance' };
+    size: ['small', 'medium', 'large'], weather: ['on', 'off'], units: ['c', 'f'], photos: ['builtin', 'google'], appearance: ['auto', 'light', 'dark'],
+    clock: ['12', '24'], date: ['off', 'on'], order: ['manual', 'recent'], idle: ['off', '5', '15'], place: ['address', 'zone', 'city'] };
+  var LOOK_NAMES = { bg: 'Background', layout: 'Layout', apps: 'Apps', font: 'Font', controls: 'Home controls', focus: 'Focus', material: 'Material', size: 'Text size', weather: 'Weather', units: 'Temperature', photos: 'Photos', appearance: 'Photo appearance', clock: 'Time', date: 'Date', order: 'App order', idle: 'When idle', place: 'Location' };
   var VALUE_NAMES = { dark: 'Dark', light: 'Light', photo: 'Photo', list: 'List', dock: 'Dock', type: 'Type', glass: 'Glass', soft: 'Soft', frost: 'Frost', tint: 'Clear tint', icons: 'Icons', both: 'Icons and text', text: 'Text',
-    small: 'Small', medium: 'Medium', large: 'Large', on: 'On', off: 'Off', c: '°C', f: '°F', builtin: 'FoyerLauncher', google: 'Google ambient', auto: 'Auto' };
+    small: 'Small', medium: 'Medium', large: 'Large', on: 'On', off: 'Off', c: '°C', f: '°F', builtin: 'FoyerLauncher', google: 'Google ambient', auto: 'Auto',
+    '12': '12-hour', '24': '24-hour', manual: 'As arranged', recent: 'Recently used', '5': 'After 5 minutes', '15': 'After 15 minutes', address: 'Automatic', zone: 'Time zone', city: 'City' };
   // App names in List and Dock scale around their own centre; Medium is the original design.
   var TEXT_SCALE = { small: .85, medium: 1, large: 1.15 };
-  var UTIL = { art: [LABELS.art || 'Art Mode', LABELS.artIcon || 'art'], apps: ['All apps', 'apps'], arrange: ['Arrange', 'arrange'], settings: ['Settings', 'settings'] };
+  var UTIL = { art: [LABELS.art || 'Art Mode', LABELS.artIcon || 'art'], apps: ['All apps', 'apps'], settings: ['Settings', 'settings'] };
   var MSG = {
     leave: { title: 'Leave Home?', line: LABELS.leaveLine || 'Open Samsung Home?', note: '', actions: [['stay', 'Stay'], ['samsung', LABELS.home || 'Samsung Home']] }
   };
   var SVG = {
     art: '<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="9.8" r="1.5"/><path d="m4.5 17.5 4.5-4.5 3 3 2.5-2.5 5 5"/>',
     apps: '<rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/>',
-    arrange: '<path d="M4 8.5h14M15 5.5l3 3-3 3M20 15.5H6M9 12.5l-3 3 3 3"/>',
     settings: '<path d="m9 3-.6 2.4-2 1.2L4 6l-2 3.5L3.8 11v2L2 14.5 4 18l2.4-.6 2 1.2L9 21h6l.6-2.4 2-1.2 2.4.6 2-3.5-1.8-1.5v-2L22 9.5 20 6l-2.4.6-2-1.2L15 3Z"/><circle cx="12" cy="12" r="3.2"/>',
     home: '<path d="M4 11 12 4.5l8 6.5v8a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1Z"/>',
     undo: '<path d="M9 6 5 10l4 4"/><path d="M5 10h9.5a4.5 4.5 0 0 1 0 9H11"/>',
@@ -77,7 +77,6 @@
     up: '<path d="m5 15.5 7-7 7 7"/>',
     down: '<path d="m5 8.5 7 7 7-7"/>',
     updown: '<path d="m7.5 9.5 4.5-4.5 4.5 4.5M7.5 14.5l4.5 4.5 4.5-4.5"/>',
-    tv: '<rect x="3" y="4.5" width="18" height="12" rx="2"/><path d="M8.5 20h7"/>',
     input: '<rect x="3" y="4.5" width="18" height="12" rx="2"/><path d="M8.5 20h7"/><path d="M7.5 10.5h8M12.5 7.5l3 3-3 3"/>',
     // Weather glyphs from Lucide 0.460.0 (ISC), assets/icons/LUCIDE-LICENSE.txt.
     sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-17.07 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>',
@@ -88,29 +87,27 @@
     rain: '<path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242M16 14v6M8 14v6m4-4v6"/>',
     snow: '<path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242M8 15h.01M8 19h.01M12 17h.01M12 21h.01M16 15h.01M16 19h.01"/>',
     storm: '<path d="M6 16.326A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 .5 8.973"/><path d="m13 12-3 5h4l-3 5"/>',
-    fog: '<path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242M16 17H7m10 4H9"/>',
-    warn: '<path d="M12 4 2.8 19.5h18.4Z"/><path d="M12 10v4.5M12 17.3v.1"/>'
+    fog: '<path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242M16 17H7m10 4H9"/>'
   };
 
   /* ---------- State ---------- */
   var REDUCED_MOTION = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   var S = {
-    variant: 'B', geom: 'broad', c: null, stack: null,
+    c: null, stack: null,
     sel: null, selIdx: 0, lastUtil: 0, appsFocus: null, settingsFocus: 'background', appearanceFocus: 'bg', detailFocus: {},
     undo: [], removedAt: {}, note: null, err: null,
-    writes: 0, failed: 0, log: [], logN: 0, lastLaunch: null, press: null,
+    writes: 0, failed: 0, log: [], logN: 0, press: null,
     wallShown: null, wallPending: null, wallError: null,
-    shown: null, pending: null, lookError: null, bundleKey: null, previewBundle: null, reflow: false, fontSwitch: false
+    shown: null, pending: null, lookError: null, bundleKey: null, previewBundle: null, reflow: false, fontSwitch: false, idle: false
   };
-  var scroll = { first: 0, off: 0, photo: 0, photoArrange: 0 };
+  var scroll = { first: 0, off: 0, photo: 0 };
   function pick(v, list, fallback) {
     v = String(v || '').toLowerCase();
     for (var i = 0; i < list.length; i++) if (list[i].toLowerCase() === v) return list[i];
     return fallback;
   }
-  function lookOf(c) { return { bg: c.bg, wall: c.wall, layout: c.layout, apps: c.apps, font: c.font, controls: c.controls, focus: c.focus, material: c.material, size: c.size, weather: c.weather, units: c.units, photos: c.photos, appearance: c.appearance }; }
+  function lookOf(c) { return { bg: c.bg, wall: c.wall, layout: c.layout, apps: c.apps, font: c.font, controls: c.controls, focus: c.focus, material: c.material, size: c.size, weather: c.weather, units: c.units, photos: c.photos, appearance: c.appearance, clock: c.clock, date: c.date, order: c.order, idle: c.idle, place: c.place }; }
   function materialApplies(c) { c = c || S.c; return c.bg === 'photo' && (c.layout === 'dock' || c.focus === 'glass'); }
-  function derivedTheme() { return S.c.layout === 'list' ? 'list' : 'shore'; }
 
   /* ---------- Helpers ---------- */
   function app(id) { for (var i = 0; i < APPS.length; i++) if (APPS[i].id === id) return APPS[i]; return null; }
@@ -132,8 +129,25 @@
   function same(a, b) { if (a.length !== b.length) return false; for (var i = 0; i < a.length; i++) if (a[i] !== b[i]) return false; return true; }
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   function onHome(id) { return S.c.home.indexOf(id) >= 0; }
+  /* Home as shown: the arranged order, or the most recently opened app first. */
+  function homeList() {
+    var used = S.c.used;
+    if (S.c.order !== 'recent') return S.c.home;
+    return S.c.home.map(function (id, i) { return { id: id, i: i, at: used[id] || 0 }; })
+      .sort(function (a, b) { return b.at - a.at || a.i - b.i; }).map(function (x) { return x.id; });
+  }
+  /* A city chosen for the weather: a name to show and where it is. */
+  function cleanCity(c) {
+    function text(v) { return typeof v === 'string' ? v.replace(/[\x00-\x1f]/g, '').slice(0, 60) : ''; }
+    if (!c || typeof c !== 'object' || !text(c.name).trim() || typeof c.latitude !== 'number' || typeof c.longitude !== 'number'
+      || !(Math.abs(c.latitude) <= 90) || !(Math.abs(c.longitude) <= 180)) return null;
+    return { name: text(c.name), region: text(c.region), country: text(c.country), latitude: Math.round(c.latitude * 100) / 100, longitude: Math.round(c.longitude * 100) / 100 };
+  }
+  function cityLabel(c) { return c.name + (c.region && c.region !== c.name ? ', ' + c.region : c.country ? ', ' + c.country : ''); }
+  /* A TV input shown as an app. Its own ID can hold any character, so the app ID is a safe form of it. */
+  function safeInput(id) { return typeof id === 'string' && /^[\x20-\x7e]{1,300}$/.test(id) ? id : ''; }
+  function inputAppId(id) { return 'input.' + id.replace(/[^A-Za-z0-9._-]/g, '_').slice(0, 150); }
   function top() { return S.stack[S.stack.length - 1]; }
-  function inStack(id) { for (var i = S.stack.length - 1; i >= 0; i--) if (S.stack[i].id === id) return S.stack[i]; return null; }
   function push(e) { S.stack.push(e); return e; }
   function pop() { if (S.stack.length > 1) S.stack.pop(); }
   function px(n) { return n.toFixed(2) + 'px'; }
@@ -172,6 +186,7 @@
       + (maskSupport ? '<span class="mk" style="' + st + ';-webkit-mask-image:url(' + ICONS + id + '.svg);mask-image:url(' + ICONS + id + '.svg)"></span>' : '<img alt="" src="' + ICONS + id + '.svg" style="' + st + '">') + '</span>';
   }
   function appMark(a, w, h, size) {
+    if (a.input) return '<span class="mark input-mark" style="width:' + w + 'px;height:' + h + 'px"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" style="width:' + Math.round(size * .9) + 'px;height:' + Math.round(size * .9) + 'px">' + SVG.input + '</svg></span>';
     if (a.mark && (maskSupport || S.c.bg !== 'light')) return markHtml(a.brand || a.id, w, h, size);
     var words = a.name.split(/\s+/), letters = words[0].charAt(0) + (words.length > 1 ? words[1].charAt(0) : '');
     return '<span class="mark monogram' + (a.icon ? ' native-icon' : '') + '" style="width:' + w + 'px;height:' + h + 'px;font-size:' + Math.round(size * .65) + 'px"><span>' + esc(letters.toUpperCase()) + '</span>'
@@ -191,7 +206,7 @@
       opsz: serif ? role === 'display' ? 72 : role === 'clock' ? 48 : role === 'ui' && (!size || size === 28) ? 28 : 36 : 0 };
   }
   function measureFace(id, faces) {
-    var result = { roles: {}, digits: [], digitCell: 0 }, roles = { display: [88, 76, 56], clock: [48], primary: [30, 32, 34, 36, 40], ui: [28, 30, 48] };
+    var result = { roles: {}, digits: [], digitCell: 0 }, roles = { display: [88, 76], clock: [48], primary: [30, 32, 34, 36, 40], ui: [28, 30, 48] };
     var face = id === 'newsreader' ? faces[0][0] : null, original = face ? face.variationSettings : '', r, widths, min, max;
     Object.keys(roles).forEach(function (role) {
       result.roles[role] = {};
@@ -308,18 +323,16 @@
   function dockLabelBase(id) { var k = textScale(); return S.c.apps === 'text' ? (textWidth(app(id).name, 40 * k, 600, -.8, 'primary') > 264 ? 34 : 40) : textWidth(app(id).name, 36 * k, 500, -.8, 'primary') > 280 ? 32 : 36; }
   function dockLabelSize(id) { return dockLabelBase(id) * textScale(); }
   function reducedDockLabel(id) { return S.c.apps !== 'icons' && dockLabelBase(id) === (S.c.apps === 'text' ? 34 : 32); }
-  function actionWidth(text) { return clamp(Math.ceil(textWidth(text, 30, 500, -.3) + 40), 288, 400); }
-  function photoLabel(id, compact) {
-    var text = app(id).name, k = compact ? 1 : textScale(), base = compact ? 56 : 88, limit = compact ? 640 : 992, width = textWidth(text, base * k, 600, -1.8, 'display'), top, lineHeight;
-    if (!compact && width > limit) { base = 76; width = textWidth(text, base * k, 600, -1.8, 'display'); }
-    // Newsreader's ninth compact Type row otherwise enters the lower fade by .63px.
-    top = (compact ? 10.66 : base === 76 ? 10.36 : 9.68) - (compact && homeFont() === 'newsreader' ? .7 : 0); lineHeight = compact ? 64 : 104;
+  function photoLabel(id) {
+    var text = app(id).name, k = textScale(), base = 88, limit = 992, lineHeight = 104, width = textWidth(text, base * k, 600, -1.8, 'display'), top;
+    if (width > limit) { base = 76; width = textWidth(text, base * k, 600, -1.8, 'display'); }
+    top = base === 76 ? 10.36 : 9.68;
     return { size: base * k, reduced: base === 76, top: top + fontShift('display', base) * k - lineHeight * (k - 1) / 2, lineHeight: lineHeight * k, width: Math.min(limit, width), ellipsis: width > limit };
   }
-  function listPlateWidth(id, compact) {
-    if (S.c.apps === 'icons') return compact ? 120 : 144;
+  function listPlateWidth(id) {
+    if (S.c.apps === 'icons') return 144;
     var text = S.c.apps === 'text';
-    return clamp(Math.ceil(photoLabel(id, compact).width + (text ? 84 : compact ? 156 : 184)), text ? 280 : 360, text ? compact ? 724 : 1076 : compact ? 796 : 1176);
+    return clamp(Math.ceil(photoLabel(id).width + (text ? 84 : 184)), text ? 280 : 360, text ? 1076 : 1176);
   }
 
   /* Keyed children: elements persist by key so transforms animate instead of re-creating.
@@ -353,15 +366,11 @@
   function safeId(id) { return typeof id === 'string' && /^[A-Za-z0-9][A-Za-z0-9._-]{0,160}$/.test(id) && ['constructor', 'prototype', '__proto__'].indexOf(id) < 0; }
   function safeIcon(path) { return typeof path === 'string' && path.length < 2048 && /^(?:\/[^\/]|file:\/\/\/|wgt-package:\/\/\/)/.test(path) ? path : ''; }
   function load() {
-    var keys = [KEY], raw, saved, i;
-    for (i = 0; i < keys.length; i++) {
-      try {
-        raw = localStorage.getItem(keys[i]);
-        if (!raw) continue;
-        saved = JSON.parse(raw);
-        if (saved && typeof saved === 'object' && !Array.isArray(saved)) return saved;
-      } catch (e) { storageOk = false; }
-    }
+    var saved;
+    try {
+      saved = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if (saved && typeof saved === 'object' && !Array.isArray(saved)) return saved;
+    } catch (e) { storageOk = false; }
     return null;
   }
   function clean(saved) {
@@ -369,6 +378,7 @@
     var legacyList = s.theme === 'list', h = [], recent = [], records = Array.isArray(s.appRecords) ? s.appRecords : [];
     records.slice(0, 256).forEach(function (a) {
       if (!a || !safeId(a.id) || !safeId(a.appId) || typeof a.name !== 'string' || !a.name.trim() || app(a.id)) return;
+      if (a.input) { if (safeInput(a.input) && DEVICE.inputs) APPS.push({ id: a.id, appId: a.id, name: a.name.slice(0, 160), input: a.input, brand: '', mark: false, icon: '' }); return; }
       // A mark added since the app was saved applies straight away, before the catalogue is read.
       var brand = brandOf(a.appId) || a.brand;
       APPS.push({ id: a.id, appId: a.appId, name: a.name.slice(0, 160), brand: EXTRA_MARKS.indexOf(brand) >= 0 ? brand : '', mark: EXTRA_MARKS.indexOf(brand) >= 0, icon: safeIcon(a.icon) });
@@ -379,6 +389,8 @@
       if (app(id)) h.push(id);
     });
     if (!h.length) h = PRIMARY.slice();
+    var used = {}, city = DEVICE.cities ? cleanCity(s.city) : null;
+    if (s.used && typeof s.used === 'object') Object.keys(s.used).slice(0, 64).forEach(function (id) { if (safeId(id) && app(id) && typeof s.used[id] === 'number' && isFinite(s.used[id])) used[id] = s.used[id]; });
     (Array.isArray(s.recent) ? s.recent : []).forEach(function (id) { if (safeId(id) && app(id) && h.indexOf(id) < 0 && recent.indexOf(id) < 0 && recent.length < 5) recent.push(id); });
     return {
       bg: pick(modern.bg, LOOK_VALUES.bg, legacyList ? 'dark' : 'photo'), layout: pick(modern.layout, LOOK_VALUES.layout, legacyList ? 'list' : 'dock'),
@@ -386,6 +398,8 @@
       focus: pick(modern.focus, LOOK_VALUES.focus, legacyList ? 'type' : 'glass'), material: pick(modern.material, LOOK_VALUES.material, 'soft'),
       font: pick(modern.font, LOOK_VALUES.font, 'manrope'), wall: wall(modern.wall || s.wallpaper) ? modern.wall || s.wallpaper : WALLS[0].id,
       size: pick(modern.size, LOOK_VALUES.size, 'medium'), weather: pick(modern.weather, LOOK_VALUES.weather, 'on'), units: pick(modern.units, LOOK_VALUES.units, 'c'), photos: pick(modern.photos, LOOK_VALUES.photos, 'builtin'), appearance: pick(modern.appearance, LOOK_VALUES.appearance, 'auto'),
+      clock: pick(modern.clock, LOOK_VALUES.clock, '12'), date: pick(modern.date, LOOK_VALUES.date, 'off'), order: pick(modern.order, LOOK_VALUES.order, 'manual'), idle: pick(modern.idle, LOOK_VALUES.idle, 'off'), place: pick(modern.place, city ? LOOK_VALUES.place : ['address', 'zone'], 'address'),
+      used: used, city: city,
       home: h, recent: recent, lastApp: h.indexOf(s.lastApp) >= 0 ? s.lastApp : h[0],
       mode: pick(s.mode, MODES.map(function (m) { return m.id; }), 'fixed')
     };
@@ -400,14 +414,14 @@
       var a = app(key);
       // Default apps too: on Android they depend on what the TV reports at start, so a record keeps one
       // that is briefly missing (mid-update, say) on Home instead of dropping it.
-      if (a && a.appId && !out.appRecords.some(function (r) { return r.id === key; })) out.appRecords.push({ id: a.id, appId: a.appId, name: a.name, brand: a.brand || (a.mark ? a.id : ''), icon: a.icon || '' });
+      if (a && a.appId && !out.appRecords.some(function (r) { return r.id === key; })) out.appRecords.push({ id: a.id, appId: a.appId, name: a.name, brand: a.brand || (a.mark ? a.id : ''), icon: a.icon || '', input: a.input || '' });
     });
     return out;
   }
   function initialise() {
     var saved = load(), initial; S.c = clean(saved); initial = next(S.c.home.slice(), S.c.recent.slice());
     S.stack = [{ id: 'home', f: { zone: 'apps', u: 0 } }];
-    S.sel = S.c.lastApp; S.selIdx = S.c.home.indexOf(S.sel);
+    S.sel = S.c.lastApp; S.selIdx = homeList().indexOf(S.sel);
     // Google ambient chosen while its photos were still on the way: start on one now that they are here.
     // Google photos are streamed after start (see the end of this file); until then, one already on the TV.
     if (initial.photos === 'google' && DEVICE.ambient) { if (!isGoogle(wall(initial.wall)) && WALLS.some(isGoogle)) initial.wall = WALLS.filter(isGoogle)[0].id; }
@@ -417,7 +431,7 @@
   }
   function clearSession() { S.undo = []; S.removedAt = {}; S.note = null; S.err = null; }
   function begin() { S.note = null; }
-  function next(home, recent) { var c = lookOf(S.c); c.home = home; c.recent = recent; c.lastApp = S.c.lastApp; c.mode = S.c.mode; return c; }
+  function next(home, recent) { var c = lookOf(S.c); c.home = home; c.recent = recent; c.lastApp = S.c.lastApp; c.mode = S.c.mode; c.used = S.c.used; c.city = S.c.city; return c; }
   function snap() { return { home: S.c.home.slice(), recent: S.c.recent.slice() }; }
   function pushRecent(list, id) { return [id].concat(without(list, id)).slice(0, 5); }
   function write(c, label) {
@@ -427,25 +441,18 @@
     storageOk = true; S.c = c; S.writes++; S.err = null; log('Saved: ' + label);
     return true;
   }
-  function errText(lifted) {
-    return 'Couldn’t save. Nothing changed.';
-  }
-  function statusHtml(def, lifted) {
-    if (S.err) return '<span class="warn error-chip">' + esc(errText(lifted)) + '</span>';
-    return esc(S.note || def);
-  }
 
   function ensureSel() {
-    var h = S.c.home, i;
+    var h = homeList(), i;
     if (!h.length) { S.sel = null; return -1; }
     i = h.indexOf(S.sel);
     if (i < 0) { i = clamp(S.selIdx, 0, h.length - 1); S.sel = h[i]; }
     S.selIdx = i;
     return i;
   }
-  function setSel(id) { S.sel = id; S.selIdx = S.c.home.indexOf(id); }
+  function setSel(id) { S.sel = id; S.selIdx = homeList().indexOf(id); }
 
-  /* Membership and order operations shared by B and C. A works on slots (below). */
+  /* Membership and order operations for the Home editor. */
   function homeRemove(id) {
     var a = app(id), i = S.c.home.indexOf(id), before = snap(), h;
     if (i < 0) return false;
@@ -471,7 +478,7 @@
     S.undo.push({ label: 'Move ' + a.name, snap: before });
     return true;
   }
-  function undoLast(arr) {
+  function undoLast() {
     var u = S.undo[S.undo.length - 1];
     if (!u) { S.note = 'Nothing to undo'; return false; }
     if (!write(next(u.snap.home.slice(), u.snap.recent.slice()), 'Undo ' + u.label)) return false;
@@ -482,7 +489,7 @@
   function undoLabel() { var u = S.undo[S.undo.length - 1]; return u ? u.label : ''; }
   function undoCaption() { var label = undoLabel(); return label ? 'Undo ' + label.charAt(0).toLowerCase() + label.slice(1) : 'Nothing to undo'; }
   function editStatus(hint, move) {
-    if (S.err) return statusHtml('', !!move);
+    if (S.err) return '<span class="warn error-chip">Couldn’t save. Nothing changed.</span>';
     if (S.note === FULL || S.note === LAST) return '<span class="warn">' + esc(S.note) + '</span>';
     if (hint === FULL || hint === LAST) return '<span class="warn">' + esc(hint) + '</span>';
     return esc(move || hint || S.note || '');
@@ -505,9 +512,14 @@
   function launch(id) {
     var a = app(id), c;
     if (!a || busy) return;
-    if (S.c.home.indexOf(id) >= 0) { c = next(S.c.home.slice(), S.c.recent.slice()); c.lastApp = id; write(c, 'Last app'); }
-    S.press = id; S.lastLaunch = a.name;
-    perform(a.name, function (done) { FoyerDevice.launchApp(a.appId, done); });
+    if (onHome(id)) {
+      // When each Home app was last opened, for the Recently used order. Apps no longer kept are dropped.
+      c = next(S.c.home.slice(), S.c.recent.slice()); c.lastApp = id; c.used = {};
+      c.home.concat(c.recent).forEach(function (key) { if (S.c.used[key]) c.used[key] = S.c.used[key]; });
+      c.used[id] = Date.now(); write(c, 'Last app');
+    }
+    S.press = id;
+    perform(a.name, function (done) { if (a.input) DEVICE.openInput(a.input, done); else FoyerDevice.launchApp(a.appId, done); });
   }
   function refreshCatalog() {
     var request, oldFocus;
@@ -515,6 +527,11 @@
     request = ++catalog.request; catalog.loading = true; catalog.error = null;
     FoyerDevice.apps(function (err, entries) {
       if (request !== catalog.request) return;
+      // The TV's inputs join the apps, so one can be put on Home. A TV that reports none still lists its apps.
+      if (!err && DEVICE.inputs) DEVICE.inputs(function (inputError, inputs) { if (request === catalog.request) filled(null, entries, inputError ? [] : inputs); });
+      else filled(err, entries, []);
+    });
+    function filled(err, entries, inputs) {
       catalog.loading = false;
       if (err) { catalog.error = err.message || 'Could not read installed apps.'; if (!catalog.loaded) ALPHA = []; render(); return; }
       oldFocus = top().id === 'apps' ? ALPHA[top().f.i] : null;
@@ -530,11 +547,24 @@
         a.name = PRIMARY.indexOf(id) >= 0 ? PRIMARY_APPS[PRIMARY.indexOf(id)].name : String(entry.name).slice(0, 160);
         ALPHA.push(id);
       });
+      inputs.forEach(function (input) {
+        var raw = input && safeInput(input.id), id = raw && inputAppId(raw), a, n = 1;
+        if (!raw || typeof input.name !== 'string' || !input.name.trim()) return;
+        // An input already known keeps its app ID. Two inputs whose IDs reduce to the same safe form get a number.
+        a = APPS.filter(function (x) { return x.input === raw; })[0];
+        if (a) id = a.id;
+        else while (app(id) && n < 20) id = inputAppId(raw) + '.' + (++n);
+        if (ALPHA.indexOf(id) >= 0 || app(id) && app(id).input !== raw) return;
+        a = app(id);
+        if (!a) { a = { id: id }; APPS.push(a); }
+        a.appId = id; a.input = raw; a.name = input.name.slice(0, 160); a.brand = ''; a.mark = false; a.icon = '';
+        ALPHA.push(id);
+      });
       ALPHA.sort(function (a, b) { return app(a).name.toLowerCase().localeCompare(app(b).name.toLowerCase()); });
       catalog.loaded = true; catalog.error = null; catalog.revision++;
       if (top().id === 'apps' && oldFocus && ALPHA.indexOf(oldFocus) >= 0) top().f.i = ALPHA.indexOf(oldFocus);
       norm(); render();
-    });
+    }
   }
 
   /* ---------- Navigation targets ---------- */
@@ -567,7 +597,7 @@
   function addAppsRoute() { openEditor('home'); }
   function openSettings() { push({ id: 'settings', f: { id: S.settingsFocus } }); }
   function openAppearance(group) {
-    var axis = { background: 'bg', layout: 'layout', typography: 'font', focus: 'focus', weather: 'weather' }[group];
+    var axis = { background: 'bg', layout: 'layout', typography: 'font', focus: 'focus', weather: 'weather', clock: 'clock' }[group];
     var action = S.detailFocus[group] || (axis ? 'choice.' + axis + '.' + S.c[axis] : group === 'rotation' ? 'rotation.' + S.c.mode : group === 'photos' ? 'choice.photos.' + S.c.photos : group === 'about' ? 'about.whatsnew' : 'samsung.home');
     push({ id: 'appearance', group: group, f: { action: action } });
   }
@@ -577,10 +607,10 @@
     push(e); refreshCatalog(); return e;
   }
   function openEditor(origin) {
-    var i = ensureSel();
+    var i = (ensureSel(), S.c.home.indexOf(S.sel)); // The editor lists the arranged order, whatever Home shows.
     clearSession();
     refreshCatalog();
-    push({ id: 'editor', origin: origin, lifted: null, top: 0, otherReturn: { id: otherList()[0] || null, index: 0, top: 0 }, f: { zone: S.c.home.length ? 'home' : 'other', i: Math.max(0, i), part: 'name', h: 1, j: 0 } });
+    push({ id: 'editor', origin: origin, lifted: null, top: 0, homeTop: 0, otherReturn: { id: otherList()[0] || null, index: 0, top: 0 }, f: { zone: S.c.home.length ? 'home' : 'other', i: Math.max(0, i), part: 'name', h: 1, j: 0 } });
   }
   function openWallpaper() {
     var walls = gallery(), i = Math.max(0, walls.indexOf(wall(S.c.wall)));
@@ -599,7 +629,8 @@
   /* ---------- Home (browse) ---------- */
   V.home = {
     key: function (t, k) {
-      var f = t.f, h = S.c.home, U = utils(), x = axes(), i = ensureSel();
+      var f = t.f, h = homeList(), U = utils(), x = axes(), i = ensureSel();
+      if (t.lift) { liftKey(t, k, x); return; }
       if (S.c.layout === 'list') { listHomeKey(t, k, i, U); return; }
       if (f.zone === 'util') {
         f.u = clamp(f.u, 0, U.length - 1);
@@ -619,15 +650,45 @@
       else if (k === 'ok') launch(S.sel);
     },
     point: function (t, z, i) {
+      if (t.lift) return;
       if (z === 'util') { t.f.zone = 'util'; t.f.u = i; S.lastUtil = i; }
-      else if (z === 'app') { t.f.zone = 'apps'; setSel(S.c.home[i]); }
+      else if (z === 'app') { t.f.zone = 'apps'; setSel(homeList()[i]); }
       else if (z === 'empty') t.f.zone = 'apps';
       else return;
       this.key(t, 'ok');
     }
   };
+  /* Holding OK on a Home app picks it up where it is: move it along the row, place it, or take it off Home. */
+  function canLift() { var t = top(); return t.id === 'home' && !t.lift && !S.idle && !busy && t.f.zone !== 'util' && S.c.home.length > 0; }
+  function liftStart() {
+    var t = top();
+    if (!canLift()) return false;
+    ensureSel(); t.f.zone = 'apps'; S.note = null; S.err = null;
+    t.lift = { id: S.sel, order: S.c.home.slice(), fixed: S.c.order === 'recent' };
+    return true;
+  }
+  function liftKey(t, k, x) {
+    var L = t.lift, i = L.order.indexOf(L.id), d = k === x.prev ? -1 : k === x.next ? 1 : 0, c;
+    S.note = null;
+    if (k === 'back') { t.lift = null; S.err = null; }
+    else if (d && !L.fixed) { if (i + d >= 0 && i + d < L.order.length) { L.order[i] = L.order[i + d]; L.order[i + d] = L.id; S.err = null; } }
+    else if (k === 'ok') {
+      if (!same(L.order, S.c.home)) { c = next(L.order.slice(), S.c.recent.slice()); if (!write(c, 'Move ' + app(L.id).name)) return; }
+      t.lift = null;
+    } else if (k === x.out) {
+      if (!homeRemove(L.id)) return;
+      t.lift = null; S.undo = []; S.removedAt = {};
+    }
+    if (!t.lift) ensureSel();
+  }
+  function liftHint(t) {
+    var list = S.c.layout === 'list', L = t.lift;
+    if (S.err) return 'Couldn’t save. OK tries again, Back cancels.';
+    if (S.note === LAST) return LAST + '. Back cancels.';
+    return (L.fixed ? '' : (list ? 'Up/Down move · ' : 'Left/Right move · ') + 'OK places · ') + (list ? 'Right' : 'Up') + ' removes · Back cancels';
+  }
   function listHomeKey(t, k, i, U) {
-    var f = t.f, h = S.c.home;
+    var f = t.f, h = homeList();
     if (f.zone === 'util') {
       f.u = clamp(f.u, 0, U.length - 1);
       if (k === 'up' && f.u > 0) f.u--;
@@ -797,8 +858,8 @@
     if (memory) t.top = memory.top;
   }
   function nearestHome(t, count) {
-    var target = editorOtherY(t.f.j) - t.top + 36, best = 0, distance = Infinity, i, d;
-    for (i = 0; i < count; i++) {
+    var first = t.homeTop || 0, target = editorOtherY(t.f.j) - t.top + 36 + editorHomeY(first), best = first, distance = Infinity, i, d;
+    for (i = first; i < Math.min(count, first + ED_HOME_VISIBLE); i++) {
       d = Math.abs(editorHomeY(i) + 36 - target);
       if (d < distance) { best = i; distance = d; }
     }
@@ -827,7 +888,7 @@
         if (k === 'left' && f.h > 0) f.h--;
         else if (k === 'right' && f.h < 1) f.h++;
         else if (k === 'down') { if (no) returnOther(t); else if (nh) f.zone = 'home'; }
-        else if (k === 'ok') { begin(); if (f.h === 0) undoLast(null); else closeEditor(t); }
+        else if (k === 'ok') { begin(); if (f.h === 0) undoLast(); else closeEditor(t); }
       } else if (f.zone === 'home') {
         if (k === 'up') { if (f.i > 0) f.i--; else f.zone = 'head'; }
         else if (k === 'down') { if (f.i < nh - 1) f.i++; }
@@ -886,6 +947,7 @@
       { id: 'layout', label: 'Layout', value: VALUE_NAMES[S.c.layout] },
       { id: 'typography', label: 'Typography', value: FONTS[S.c.font].name + (S.c.size !== 'medium' ? ', ' + VALUE_NAMES[S.c.size].toLowerCase() + ' names' : '') },
       { id: 'focus', label: 'Focus', value: VALUE_NAMES[S.c.focus] + (materialApplies() ? ', ' + VALUE_NAMES[S.c.material] : '') + (S.c.bg === 'photo' && S.c.appearance !== 'auto' ? ', ' + VALUE_NAMES[S.c.appearance].toLowerCase() : '') }]
+      .concat([{ id: 'clock', label: 'Clock', value: VALUE_NAMES[S.c.clock] + (S.c.date === 'on' ? ', date' : '') + (S.c.idle !== 'off' ? ', dims when idle' : '') }])
       .concat(DEVICE.weather ? [{ id: 'weather', label: 'Weather', value: S.c.weather === 'off' ? 'Off' : (weather.data && weather.data.place ? weather.data.place + ', ' : '') + VALUE_NAMES[S.c.units] }] : [])
       .concat([{ id: 'editor', label: 'Apps on Home', value: n + (n === 1 ? ' app' : ' apps') },
       { id: 'samsung', label: LABELS.platform || 'Samsung', value: LABELS.platformValue || 'Home and TV settings' }])
@@ -909,7 +971,7 @@
     if (id === 'editor') openEditor('settings');
     else openAppearance(id);
   }
-  var DETAIL_NAMES = { background: 'Background', layout: 'Layout', typography: 'Typography', focus: 'Focus', rotation: 'Rotation', photos: 'Photos', weather: 'Weather', samsung: LABELS.platform || 'Samsung', about: 'About' };
+  var DETAIL_NAMES = { background: 'Background', layout: 'Layout', typography: 'Typography', focus: 'Focus', rotation: 'Rotation', photos: 'Photos', weather: 'Weather', clock: 'Clock', samsung: LABELS.platform || 'Samsung', about: 'About' };
   function choice(axis, value, disabled) {
     return { action: axis === 'mode' ? 'rotation.' + value : 'choice.' + axis + '.' + value, axis: axis, value: value, disabled: !!disabled,
       label: axis === 'font' ? FONTS[value].name : axis === 'mode' ? MODES.filter(function (m) { return m.id === value; })[0].name : value === 'both' ? 'Both' : VALUE_NAMES[value] };
@@ -930,7 +992,8 @@
     if (t.group === 'layout') return [
       { id: 'layout', title: 'Layout', horizontal: true, items: options('layout', ['list', 'dock']) },
       { id: 'apps', title: 'App display', horizontal: true, items: options('apps', ['text', 'icons', 'both']) },
-      { id: 'controls', title: 'Home controls', horizontal: true, items: options('controls', ['text', 'icons', 'both']) }
+      { id: 'controls', title: 'Home controls', horizontal: true, items: options('controls', ['text', 'icons', 'both']) },
+      { id: 'order', title: 'App order', horizontal: true, items: options('order', ['manual', 'recent']) }
     ];
     if (t.group === 'typography') return [{ id: 'font', title: 'Font', items: options('font', LOOK_VALUES.font) },
       { id: 'size', title: 'App name size', horizontal: true, items: options('size', ['small', 'medium', 'large']) }];
@@ -945,7 +1008,14 @@
       reason: flat ? 'Choose Photo in Background to use rotation.' : 'Timed changes pause while Settings or another panel is open.' }];
     if (t.group === 'weather') return [
       { id: 'weather', title: 'Weather on Home', horizontal: true, items: options('weather', ['on', 'off']) },
-      { id: 'units', title: 'Temperature', horizontal: true, items: options('units', ['c', 'f'], S.c.weather === 'off'), reason: weatherReason() }
+      { id: 'units', title: 'Temperature', horizontal: true, items: options('units', ['c', 'f'], S.c.weather === 'off') },
+      { id: 'place', title: 'Location from', horizontal: true, items: options('place', DEVICE.cities ? ['address', 'zone', 'city'] : ['address', 'zone'], S.c.weather === 'off'), reason: DEVICE.cities ? '' : weatherReason() }
+    ].concat(DEVICE.cities ? [{ id: 'city', title: '', items: [{ action: 'weather.city', label: S.c.city ? cityLabel(S.c.city) : 'Choose a city', disabled: S.c.weather === 'off' }], reason: weatherReason() }] : []);
+    if (t.group === 'clock') return [
+      { id: 'clock', title: 'Time', horizontal: true, items: options('clock', ['12', '24']) },
+      { id: 'date', title: 'Date under the clock', horizontal: true, items: options('date', ['off', 'on']) },
+      { id: 'idle', title: 'Dim Home when idle', items: options('idle', ['off', '5', '15']),
+        reason: S.c.idle === 'off' ? '' : 'Home fades to the clock, which moves a little each minute. Any button brings it back.' }
     ];
     if (t.group === 'about') return [{ id: 'about', title: '', items: [
       { action: 'about.whatsnew', label: 'FoyerLauncher', description: 'Version ' + ABOUT.version + ' · What’s new' },
@@ -995,12 +1065,13 @@
       if (error && error.row === 'mode') applyRotation(error.patch.mode);
       else if (error) setLook(error.patch, { row: error.row });
     } else if (item.axis === 'mode') applyRotation(item.value);
+    else if (item.action === 'weather.city' || item.axis === 'place' && item.value === 'city' && !S.c.city) openCity();
     else if (item.axis === 'photos') {
       // Choosing a source also chooses one of its photos, in one change.
       patch.photos = item.value;
       if (item.value === 'builtin' && isGoogle(wall(S.c.wall))) patch.wall = gallery({ photos: 'builtin' })[0].id;
       setLook(patch, { row: 'photos' }); if (item.value === 'google') streamAmbient();
-    } else if (item.axis) { patch[item.axis] = item.value; setLook(patch, { row: item.axis }); if (item.axis === 'weather') refreshWeather(true); }
+    } else if (item.axis) { patch[item.axis] = item.value; setLook(patch, { row: item.axis }); if (item.axis === 'weather' || item.axis === 'place') { weather.data = item.axis === 'place' ? null : weather.data; refreshWeather(true); } }
     else if (item.action === 'background.wallpaper') openWallpaper();
     else if (item.action === 'background.rotation') openAppearance('rotation');
     else if (item.action === 'background.photos') openAppearance('photos');
@@ -1012,7 +1083,7 @@
   V.appearance = {
     norm: function (t) {
       var rows = detailRows(t), exists = false, applied = null;
-      var axis = { background: 'bg', layout: 'layout', typography: 'font', focus: 'focus', rotation: 'mode', photos: 'photos', weather: 'weather' }[t.group];
+      var axis = { background: 'bg', layout: 'layout', typography: 'font', focus: 'focus', rotation: 'mode', photos: 'photos', weather: 'weather', clock: 'clock' }[t.group];
       rows.forEach(function (items) { items.forEach(function (item) {
         if (item.action === t.f.action) exists = true;
         if (item.axis === axis && item.value === S.c[axis]) applied = item;
@@ -1052,6 +1123,67 @@
     },
     point: function (t, z) { if (z === 'reader-back') pop(); }
   };
+  /* ---------- Weather city: letters picked with the remote, places found by the platform adapter ---------- */
+  var CITY_KEYS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').concat(['space', 'delete']), CITY_COLS = 7, CITY_DELAY = 500;
+  function openCity() { push({ id: 'city', q: '', results: [], loading: false, error: null, token: 0, timer: 0, f: { zone: 'keys', k: 0, r: 0 } }); }
+  function closeCity(t) { clearTimeout(t.timer); t.token++; S.err = null; pop(); }
+  function citySearch(t) {
+    var query = t.q.trim(), token = ++t.token;
+    // The places shown belong to the letters before this one: they go, so OK can never choose from a list about to change.
+    clearTimeout(t.timer); t.error = null; t.results = []; S.err = null;
+    if (query.length < 2) { t.loading = false; return; }
+    t.loading = true;
+    // Searched once the letters settle, not for every letter.
+    t.timer = setTimeout(function () {
+      DEVICE.cities(query, function (err, list) {
+        if (token !== t.token || top() !== t) return;
+        t.loading = false; t.error = err ? 'Couldn’t search right now. Check the TV’s connection.' : null;
+        t.results = err || !Array.isArray(list) ? [] : list.map(cleanCity).filter(Boolean).slice(0, 6);
+        norm(); render();
+      });
+    }, CITY_DELAY);
+  }
+  function cityType(t, key) {
+    if (key === 'delete') t.q = t.q.slice(0, -1);
+    else if (key === 'space') { if (t.q && t.q.slice(-1) !== ' ' && t.q.length < 30) t.q += ' '; }
+    else if (t.q.length < 30) t.q += t.q && t.q.slice(-1) !== ' ' ? key.toLowerCase() : key;
+    citySearch(t);
+  }
+  function cityChoose(t, city) {
+    var c = next(S.c.home.slice(), S.c.recent.slice());
+    c.place = 'city'; c.city = city;
+    if (!write(c, 'Weather city')) return;
+    closeCity(t); weather.data = null; refreshWeather(true);
+  }
+  V.city = {
+    sheet: true,
+    norm: function (t) {
+      t.f.k = clamp(t.f.k, 0, CITY_KEYS.length - 1); t.f.r = clamp(t.f.r, 0, Math.max(0, t.results.length - 1));
+      if (t.f.zone === 'results' && !t.results.length) t.f.zone = 'keys';
+    },
+    key: function (t, k) {
+      var f = t.f, col = f.k % CITY_COLS, row = Math.floor(f.k / CITY_COLS);
+      if (k === 'back') { closeCity(t); return; }
+      if (f.zone === 'results') {
+        if (k === 'up' && f.r > 0) f.r--;
+        else if (k === 'down' && f.r < t.results.length - 1) f.r++;
+        else if (k === 'left') f.zone = 'keys';
+        else if (k === 'ok') cityChoose(t, t.results[f.r]);
+        return;
+      }
+      if (k === 'left' && col > 0) f.k--;
+      else if (k === 'right') { if (col < CITY_COLS - 1) f.k++; else if (t.results.length) f.zone = 'results'; }
+      else if (k === 'up' && row > 0) f.k -= CITY_COLS;
+      else if (k === 'down' && f.k + CITY_COLS < CITY_KEYS.length) f.k += CITY_COLS;
+      else if (k === 'ok') cityType(t, CITY_KEYS[f.k]);
+    },
+    point: function (t, z, i) {
+      if (z === 'key') { t.f.zone = 'keys'; t.f.k = i; }
+      else if (z === 'result') { t.f.zone = 'results'; t.f.r = i; }
+      else return;
+      this.key(t, 'ok');
+    }
+  };
   function messageContent(t) { return t.content || MSG[t.msg]; }
   V.message = {
     sheet: true,
@@ -1071,13 +1203,26 @@
 
   /* ---------- Dispatch ---------- */
   function norm() { var t = top(), v = V[t.id]; if (v.norm) v.norm(t); }
+  /* ---------- Idle: Home fades to its clock until a button is pressed ---------- */
+  var idleTimer = 0;
+  function armIdle() {
+    clearTimeout(idleTimer); idleTimer = 0;
+    if (S.idle || S.c.idle === 'off' || document.hidden || top().id !== 'home' || top().lift) return;
+    idleTimer = setTimeout(function () {
+      idleTimer = 0;
+      if (document.hidden || top().id !== 'home' || top().lift || S.pending) { armIdle(); return; }
+      S.idle = true; render();
+    }, Number(S.c.idle) * QA.minuteMs);
+  }
+  function wake() { if (!S.idle) return false; S.idle = false; render(); armIdle(); return true; }
   function press(k) {
+    if (wake()) return; // The first button only brings Home back.
     norm();
     var t = top();
     V[t.id].key(t, k);
     norm();
     render();
-    syncRotation();
+    syncRotation(); armIdle();
   }
 
   /* ---------- Rendering ---------- */
@@ -1085,13 +1230,12 @@
   var stage = $('stage'), homeEl = $('home'), caption = $('caption'), utilsEl = $('utils');
   var utilFocusLabel = $('utilFocusLabel'), utilFocusKey = '', appFocusName = $('appFocusName');
   var dock = $('dock'), shelf = $('shelf'), track = $('track'), plate = $('plate'), matScrim = $('matScrim'), dockEmpty = $('dockEmpty');
-  var cueL = $('cueL'), cueR = $('cueR'), dockAction = $('dockAction');
+  var cueL = $('cueL'), cueR = $('cueR');
   var focusStatus = $('focusStatus'), sceneEl = $('scene'), appearanceEl = $('appearance'), appearanceRows = $('appearanceRows'), appearanceDesc = $('appearanceDesc');
   var appearanceBack = $('appearanceBack'), appearanceTitle = $('appearanceTitle'), appearanceStatus = $('appearanceStatus');
-  var phScene = $('phScene'), phPlate = $('phPlate'), phField = $('phField'), phList = $('phList'), phRows = $('phRows'), phAction = $('phAction'), phEmpty = $('phEmpty');
+  var phPlate = $('phPlate'), phField = $('phField'), phList = $('phList'), phRows = $('phRows'), phEmpty = $('phEmpty');
   var phPlates = [phPlate, $('phPlateAlt')], phFields = [phField, $('phFieldAlt')], photoPlateIndex = 0, photoPlateKey = null;
   var utPlates = [$('utLens'), $('utLensAlt')], utFields = [$('utField'), $('utFieldAlt')], utPlateIndex = 0, utPlateKey = null;
-  var photoMode = null, photoTransitionToken = 0;
   var sheetEl = $('sheet'), sheetView = $('sheetView');
   var IMG = { photo: $('photo'), mat: $('matImg'), bg: $('sheetBg'), field: $('phFieldImg'), fieldAlt: $('phFieldImgAlt'), utility: $('utFieldImg'), utilityAlt: $('utFieldImgAlt') };
   var sheetKey = '', slotEls = {}, dockEdgeFrame = 0, dockEdgeUntil = 0, dockAnchorCenter = 960;
@@ -1128,7 +1272,7 @@
     var pa = S.c.bg === 'photo' && S.c.appearance !== 'auto' ? S.c.appearance : '', fixed = pa ? (pa === 'dark' ? 'mist' : 'dark') : '';
     var adaptive = applyAdaptiveInk(pa ? null : palette), tr = fixed || (adaptive && palette.tr ? palette.tr.pol : shown.ut.tr), br = fixed || (adaptive && palette.br ? palette.br.pol : shown.ut.br);
     var tone = pa ? (pa === 'dark' ? 'light' : 'dark') : shown.tone, clockInk = !adaptive && !pa && shown.clockInk, dockClockInk = !adaptive && !pa && shown.dockClockInk;
-    stage.className = 'stage bg-' + S.c.bg + ' l-' + S.c.layout + ' v-' + S.variant + ' m-' + (materialApplies() ? S.c.material : 'none') + ' f-' + S.c.focus + ' a-' + S.c.apps + ' u-' + S.c.controls + ' g-' + S.geom + ' tone-' + tone + (pa ? ' pa-' + pa : '') + ' tr-' + tr + ' br-' + br + wallClasses(shown) + inkRungClasses(palette, adaptive) + ' at-' + t.id + ' font-' + homeFont() + (homeFont() !== 'manrope' ? ' font-custom' : '') + (S.fontSwitch ? ' is-font-switch' : '') + (adaptive ? ' has-adaptive-ink adaptive-tl-' + palette.tl.pol : '') + (clockInk ? ' has-clock-ink' : '') + (dockClockInk ? ' has-dock-clock-ink' : '') + (registeredMaterial(shown.id) ? ' registered-material' : '') + (sheet ? ' is-sheet' : '') + (S.reflow ? ' is-reflow' : '');
+    stage.className = 'stage bg-' + S.c.bg + ' l-' + S.c.layout + ' m-' + (materialApplies() ? S.c.material : 'none') + ' f-' + S.c.focus + ' a-' + S.c.apps + ' u-' + S.c.controls + ' tone-' + tone + (pa ? ' pa-' + pa : '') + ' tr-' + tr + ' br-' + br + wallClasses(shown) + inkRungClasses(palette, adaptive) + ' at-' + t.id + ' font-' + homeFont() + (homeFont() !== 'manrope' ? ' font-custom' : '') + (S.fontSwitch ? ' is-font-switch' : '') + (adaptive ? ' has-adaptive-ink adaptive-tl-' + palette.tl.pol : '') + (clockInk ? ' has-clock-ink' : '') + (dockClockInk ? ' has-dock-clock-ink' : '') + (registeredMaterial(shown.id) ? ' registered-material' : '') + (sheet ? ' is-sheet' : '') + (S.reflow ? ' is-reflow' : '') + (S.idle ? ' is-idle idle-at-' + (new Date().getMinutes() % 4) : '') + (t.lift ? ' is-lifting' : '');
     if (clockInk) stage.style.setProperty('--clock-ink', shown.clockInk);
     else stage.style.removeProperty('--clock-ink');
     if (dockClockInk) stage.style.setProperty('--dock-clock-ink', shown.dockClockInk);
@@ -1150,7 +1294,8 @@
   }
 
   function homeState(t) {
-    var h = S.c.home, hs = { mode: 'browse', zone: null, i: Math.max(0, ensureSel()), u: -1, lifted: false, from: -1, arr: null, items: h.map(function (id) { return { key: id, kind: 'app', id: id }; }) };
+    var lift = t.id === 'home' && t.lift, h = lift && !lift.fixed ? lift.order : homeList();
+    var hs = { zone: null, i: Math.max(0, lift ? h.indexOf(lift.id) : ensureSel()), u: -1, lift: lift || null, items: h.map(function (id) { return { key: id, kind: 'app', id: id }; }) };
     if (isSettingsDetail(t)) hs.zone = 'preview';
     else if (t.id === 'home') { hs.zone = t.f.zone; hs.u = t.f.u; }
     return hs;
@@ -1161,28 +1306,40 @@
     renderCaption(t, hs);
     renderUtils(hs);
     if (S.c.layout === 'list') renderList(hs);
-    else { photoMode = null; renderDock(hs); }
+    else renderDock(hs);
     renderAppFocusName(hs);
   }
 
-  function clockText() {
-    var d = new Date(), h = d.getHours() % 12 || 12, m = d.getMinutes();
-    return h + ':' + (m < 10 ? '0' : '') + m;
+  function timeText(d) {
+    var h = d.getHours(), m = d.getMinutes();
+    return (S.c.clock === '24' ? h : h % 12 || 12) + ':' + (m < 10 ? '0' : '') + m;
   }
+  function clockText() { return timeText(new Date()); }
+  var DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  function dateText() { var d = new Date(); return DAYS[d.getDay()] + ' ' + d.getDate() + ' ' + MONTHS[d.getMonth()]; }
   /* ---------- Weather, when the platform adapter provides it ---------- */
   // The adapter always answers in Celsius; units only change the display.
   var WEATHER_MS = 15 * 60000, WEATHER_RETRY_MS = 2 * 60000, WEATHER_STALE_MS = 2 * 3600000;
-  var weather = { data: null, at: 0, loading: false, error: null };
+  var weather = { data: null, at: 0, loading: false, error: null, token: 0 };
+  function weatherAsk(done) {
+    var city = S.c.place === 'city' ? S.c.city : null;
+    // A chosen city is already a place: the adapter is given it, and the reading is labelled with its name.
+    DEVICE.weather(function (err, data) { if (!err && data && city) { data.place = city.name; data.source = 'city'; } done(err, data); }, S.c.place, city);
+  }
   function refreshWeather(force) {
-    if (!DEVICE.weather || S.c.weather !== 'on' || weather.loading || document.hidden) return;
+    var token;
+    if (!DEVICE.weather || S.c.weather !== 'on' || document.hidden || weather.loading && !force) return;
     if (!force && Date.now() - weather.at < (weather.error ? WEATHER_RETRY_MS : WEATHER_MS)) return;
-    weather.loading = true;
-    DEVICE.weather(function (err, data) {
+    // A forced reading (a new place or units) replaces one still on its way, whose answer is then ignored.
+    weather.loading = true; token = ++weather.token;
+    weatherAsk(function (err, data) {
+      if (token !== weather.token) return;
       weather.loading = false; weather.at = Date.now();
       if (err || !data || typeof data.temp !== 'number' || !isFinite(data.temp)) weather.error = err && err.message || 'No weather reported.';
       else {
         weather.error = null;
-        weather.data = { temp: data.temp, code: Number(data.code), day: data.day !== false, place: typeof data.place === 'string' ? data.place.slice(0, 60) : '', source: data.source === 'timezone' ? 'timezone' : 'address', at: Date.now() };
+        weather.data = { temp: data.temp, code: Number(data.code), day: data.day !== false, hi: typeof data.hi === 'number' && isFinite(data.hi) ? data.hi : null, lo: typeof data.lo === 'number' && isFinite(data.lo) ? data.lo : null, place: typeof data.place === 'string' ? data.place.slice(0, 60) : '', source: data.source === 'timezone' || data.source === 'city' ? data.source : 'address', at: Date.now() };
       }
       if (top().id === 'home' || top().id === 'settings' || isSettingsDetail(top())) render();
     });
@@ -1241,29 +1398,34 @@
     return ['cloud', ''];
   }
   function weatherShown() { return !!(DEVICE.weather && S.c.weather === 'on' && weather.data && Date.now() - weather.data.at < WEATHER_STALE_MS); }
+  function degrees(celsius) { var t = Math.round(S.c.units === 'f' ? celsius * 9 / 5 + 32 : celsius); return t === 0 ? 0 : t; }
   function weatherHtml() {
     if (!weatherShown()) return '';
-    var d = weather.data, look = weatherLook(d.code, d.day), temp = Math.round(S.c.units === 'f' ? d.temp * 9 / 5 + 32 : d.temp);
-    return '<span class="cap-line weather-line" aria-label="' + esc(temp + (S.c.units === 'f' ? ' degrees Fahrenheit' : ' degrees Celsius') + (look[1] ? ', ' + look[1] : '')) + '">'
-      + icon(look[0]) + '<span class="wx-temp">' + (temp === 0 ? 0 : temp) + '°</span>' + (look[1] ? '<span class="wx-sep" aria-hidden="true">·</span><span class="wx-cond">' + look[1] + '</span>' : '') + '</span>';
+    var d = weather.data, look = weatherLook(d.code, d.day), temp = degrees(d.temp), range = d.hi !== null && d.lo !== null;
+    return '<span class="cap-line weather-line" aria-label="' + esc(temp + (S.c.units === 'f' ? ' degrees Fahrenheit' : ' degrees Celsius') + (look[1] ? ', ' + look[1] : '') + (range ? ', high ' + degrees(d.hi) + ', low ' + degrees(d.lo) : '')) + '">'
+      + icon(look[0]) + '<span class="wx-temp">' + temp + '°</span>' + (look[1] ? '<span class="wx-sep" aria-hidden="true">·</span><span class="wx-cond">' + look[1] + '</span>' : '')
+      + (range ? '<span class="wx-sep" aria-hidden="true">·</span><span class="wx-range">' + degrees(d.hi) + '° / ' + degrees(d.lo) + '°</span>' : '') + '</span>';
   }
   function weatherReason() {
-    if (S.c.weather === 'off') return 'Turn weather on to choose units.';
+    if (S.c.weather === 'off') return 'Turn weather on to choose units and location.';
+    if (weather.loading && !weather.data) return 'Getting the weather…';
     if (weather.data) {
       var d = new Date(weather.data.at), h = d.getHours();
-      return (weather.data.place ? 'Near ' + weather.data.place + (weather.data.source === 'timezone' ? ', from the TV’s time zone. ' : ', found from your internet connection. ') : '') + 'Open-Meteo, updated ' + (h % 12 || 12) + ':' + (d.getMinutes() < 10 ? '0' : '') + d.getMinutes() + (h < 12 ? ' AM.' : ' PM.');
+      return (weather.data.place ? 'Near ' + weather.data.place + (weather.data.source === 'city' ? ', the city you chose. ' : weather.data.source === 'timezone' ? ', from the TV’s time zone. ' : ', found from your internet connection. ') : '') + 'Open-Meteo, updated ' + timeText(d) + (S.c.clock === '24' ? '.' : h < 12 ? ' AM.' : ' PM.');
     }
     return weather.error ? 'Weather isn’t available right now. FoyerLauncher tries again in a few minutes.' : 'Getting the weather…';
   }
   function clockHtml() {
-    var text = clockText(), metrics = fontMetrics[homeFont()], suffix = '<span class="clock-ampm">' + (new Date().getHours() < 12 ? 'AM' : 'PM') + '</span>';
+    var text = clockText(), metrics = fontMetrics[homeFont()], suffix = S.c.clock === '24' ? '' : '<span class="clock-ampm">' + (new Date().getHours() < 12 ? 'AM' : 'PM') + '</span>';
     if (!metrics || !metrics.digitCell) return text + suffix;
     return text.replace(/[0-9]/g, function (digit) { return '<span class="clock-digit">' + digit + '</span>'; }) + suffix;
   }
   function renderCaption(t, hs) {
     var html = '<span class="clock">' + clockHtml() + '</span>';
+    if (S.c.date === 'on') html += '<span class="cap-line date-line">' + dateText() + '</span>';
     html += weatherHtml();
-    if (S.c.apps !== 'icons' && hs.items[hs.i] && (S.c.layout === 'list' ? photoLabel(hs.items[hs.i].id, false).reduced || photoLabel(hs.items[hs.i].id, false).ellipsis : hs.zone === 'apps' && reducedDockLabel(hs.items[hs.i].id))) html += '<span class="cap-line full-name">' + esc(app(hs.items[hs.i].id).name) + '</span>';
+    if (hs.lift) html += '<span class="cap-line lift-hint">' + esc(liftHint(t)) + '</span>';
+    else if (S.c.apps !== 'icons' && hs.items[hs.i] && (S.c.layout === 'list' ? photoLabel(hs.items[hs.i].id).reduced || photoLabel(hs.items[hs.i].id).ellipsis : hs.zone === 'apps' && reducedDockLabel(hs.items[hs.i].id))) html += '<span class="cap-line full-name">' + esc(app(hs.items[hs.i].id).name) + '</span>';
     setHTML(caption, html);
   }
 
@@ -1271,9 +1433,9 @@
     return '<button type="button" tabindex="-1" class="u' + (extra || '') + '" data-z="' + z + '" data-i="' + i + '" data-action="' + action + '" aria-label="' + esc(name) + '"><span class="u-content">' + inner + '</span></button>';
   }
   function renderUtils(hs) {
-    var html = '', style = hs.mode === 'arrange' && S.c.controls !== 'text' ? 'both' : S.c.controls;
+    var html = '', style = S.c.controls;
     var iconsOnly = style === 'icons', U = utils(), focused = null;
-    utilsEl.className = 'utils quiet-utils is-' + style + (hs.zone === 'util' || hs.zone === 'ctl' ? ' is-awake' : '');
+    utilsEl.className = 'utils quiet-utils is-' + style + (hs.zone === 'util' ? ' is-awake' : '');
     U.forEach(function (u, i) { html += utilBtn('util', i, 'util.' + u, icon(UTIL[u][1], '', true) + '<span class="u-label">' + UTIL[u][0] + '</span>', '', UTIL[u][0]); });
     setHTML(utilsEl, html);
     Array.prototype.forEach.call(utilsEl.querySelectorAll('.u'), function (b) {
@@ -1333,7 +1495,7 @@
   }
   function renderAppFocusName(hs) {
     var it = hs.items[hs.i], width, x, y, placement;
-    if (S.c.apps !== 'icons' || hs.mode !== 'browse' || hs.zone !== 'apps' || !it) { appFocusName.className = 'app-focus-name'; return; }
+    if (S.c.apps !== 'icons' || hs.zone !== 'apps' || !it || S.idle) { appFocusName.className = 'app-focus-name'; return; }
     var k = textScale(), base = S.c.layout === 'list' ? 40 : 36, lineHeight = S.c.layout === 'list' ? 48 : 44;
     appFocusName.textContent = app(it.id).name;
     width = Math.min(S.c.layout === 'list' ? 1056 : 1640, Math.ceil(textWidth(app(it.id).name, base * k, 500, -.6, 'primary') + 8));
@@ -1351,7 +1513,7 @@
 
   function dockGeom(n) {
     var m = DOCK_MODES[S.c.apps], vis = Math.max(1, Math.min(5, n)), shelfW = vis * m.pitch - 8, w = shelfW + 32;
-    var broad = S.geom === 'broad' && n > 5;
+    var broad = n > 5;
     if (n < 0) { w = 912; shelfW = 880; }
     else if (broad) { w = 1728; shelfW = 1696; }
     return { x: Math.round((1920 - w) / 2), y: 908 - m.th - 32, h: m.th + 32, w: w, shelf: shelfW, vis: vis, broad: broad, empty: n < 0, tw: m.tw, th: m.th, pitch: m.pitch };
@@ -1374,17 +1536,15 @@
     if (!S.reflow) { scroll.first = first; scroll.off = first; }
     return first * g.pitch;
   }
-  function dockTileHtml(it, full) {
-    var a, body;
-    if (it.kind === 'add') return '<span class="add">' + icon('plus') + '</span><span class="label">' + (full ? 'Home is full' : 'Add app') + '</span>';
-    a = app(it.id);
+  function dockTileHtml(it) {
+    var a = app(it.id), body;
     body = S.c.apps === 'text' ? '' : appMark(a, S.c.apps === 'icons' ? 136 : 120, S.c.apps === 'icons' ? 88 : 72, S.c.apps === 'icons' ? 72 : 58);
     return body + (S.c.apps === 'icons' ? '' : '<span class="label" style="font-size:' + px(dockLabelSize(a.id)) + ';' + scaledLine(S.c.apps === 'text' ? 28 : 128, S.c.apps === 'text' ? 48 : 44, fontShift('primary', dockLabelBase(a.id)), textScale()) + '"><span class="label-ink">' + esc(a.name) + '</span></span>') + '<span class="nudge nudge-l">' + icon('left') + '</span><span class="nudge nudge-r">' + icon('right') + '</span>';
   }
   /* A wide label can reach the shelf before its icon. Check the rendered icon box,
      including during the track's 180ms transition, so both disappear together. */
   function syncDockEdges() {
-    var broad = S.c.layout === 'dock' && S.geom === 'broad', clip = shelf.getBoundingClientRect(), changes = [];
+    var broad = S.c.layout === 'dock', clip = shelf.getBoundingClientRect(), changes = [];
     Array.prototype.forEach.call(track.querySelectorAll('.tile'), function (tile) {
       var content = tile.querySelector(S.c.apps === 'text' ? '.label-ink' : '.mark'), r = content ? content.getBoundingClientRect() : null;
       var outside = broad && r && (r.right <= clip.left || r.left >= clip.right);
@@ -1395,17 +1555,15 @@
   }
   function trackDockEdges() {
     dockEdgeFrame = 0;
-    if (S.c.layout !== 'dock' || S.geom !== 'broad') return;
+    if (S.c.layout !== 'dock') return;
     syncDockEdges();
     if (Date.now() < dockEdgeUntil) dockEdgeFrame = window.requestAnimationFrame(trackDockEdges);
   }
 
   function renderDock(hs) {
-    var items = hs.items, n = items.length, empty = hs.mode !== 'arrange' && !n, g = dockGeom(empty ? -1 : n);
+    var items = hs.items, n = items.length, empty = !n, g = dockGeom(empty ? -1 : n);
     var anchor = clamp(hs.i, 0, Math.max(0, n - 1)), off = empty ? 0 : dockOffset(n, anchor, g);
-    var full = hs.arr ? live(hs.arr.slots).length >= CAP : false, ns = hs.arr ? hs.arr.slots.length : n;
-    var tileFocus = hs.zone === 'apps' || hs.zone === 'tiles', tileSel = hs.zone === 'util' || hs.zone === 'act' || hs.zone === 'ctl' || hs.zone === 'preview';
-    var focusItem = items[anchor], s, ax, label, width;
+    var tileFocus = hs.zone === 'apps', tileSel = hs.zone === 'util' || hs.zone === 'preview';
 
     dock.className = 'dock' + (empty ? ' is-empty' : '');
     dock.style.left = g.x + 'px'; dock.style.top = g.y + 'px'; dock.style.width = g.w + 'px'; dock.style.height = g.h + 'px';
@@ -1419,18 +1577,16 @@
     shelf.style.width = g.shelf + 'px';
     shelf.className = 'shelf' + (g.broad && off > 0 ? ' fade-l' : '') + (g.broad && off + g.shelf < n * g.pitch - 8 ? ' fade-r' : '');
 
-    keyed(track, empty ? [] : items, function (el, it, i) {
-      var a = it.id ? app(it.id) : null, left = i * g.pitch, focus = tileFocus && i === anchor, sel = tileSel && i === anchor;
-      var lifted = hs.lifted && i === anchor, partial = g.broad && (left - off < -1 || left + g.tw - off > g.shelf + 1);
-      setContent(el, it.kind + '|' + (it.id || '') + '|' + (it.id ? dockLabelSize(it.id) : full) + '|' + S.c.bg + '|' + S.c.apps + '|' + homeFont(), '<span class="tile-content">' + dockTileHtml(it, full) + '</span>');
-      el.className = 'tile k-' + it.kind + (focus ? ' is-focus' : '') + (sel ? ' is-sel' : '') + (lifted ? ' is-lifted' : '') + (partial ? ' is-partial' : '')
-        + (a && !a.mark ? ' is-text' : '') + (it.kind === 'add' && full ? ' is-full' : '') + (it.kind === 'app' && S.press === it.id ? ' is-press' : '')
-        + (lifted && i === 0 ? ' no-l' : '') + (lifted && i >= ns - 1 ? ' no-r' : '');
+    keyed(track, items, function (el, it, i) {
+      var a = app(it.id), left = i * g.pitch, focus = tileFocus && i === anchor, sel = tileSel && i === anchor;
+      var partial = g.broad && (left - off < -1 || left + g.tw - off > g.shelf + 1), lifted = !!hs.lift && i === anchor;
+      setContent(el, [it.id, dockLabelSize(it.id), S.c.size, S.c.bg, S.c.apps, homeFont()].join('|'), '<span class="tile-content">' + dockTileHtml(it) + '</span>');
+      el.className = 'tile k-app' + (focus ? ' is-focus' : '') + (sel ? ' is-sel' : '') + (partial ? ' is-partial' : '')
+        + (a.mark ? '' : ' is-text') + (S.press === it.id ? ' is-press' : '')
+        + (lifted ? ' is-lifted' + (hs.lift.fixed || i === 0 ? ' no-l' : '') + (hs.lift.fixed || i === n - 1 ? ' no-r' : '') : '');
       el.style.transform = 'translate3d(' + left + 'px,0,0)';
-      el.setAttribute('role', 'button');
-      if (a) el.setAttribute('aria-label', a.name);
-      if (hs.mode === 'arrange') attrs(el, 'tile', i, 'arrange.' + (it.kind === 'add' ? 'add' : (it.kind === 'ph' ? 'placeholder.' : 'tile.') + it.id));
-      else attrs(el, 'app', i, 'home.app.' + it.id);
+      el.setAttribute('role', 'button'); el.setAttribute('aria-label', a.name);
+      attrs(el, 'app', i, 'home.app.' + it.id);
     });
     track.style.transform = 'translate3d(' + (-off) + 'px,0,0)';
     syncDockEdges();
@@ -1438,7 +1594,7 @@
       dockEdgeUntil = Date.now() + 220;
       if (!dockEdgeFrame) dockEdgeFrame = window.requestAnimationFrame(trackDockEdges);
     }
-    plate.className = 'plate' + (!n || empty || hs.zone === null ? '' : hs.lifted ? ' on-lift' : tileFocus ? ' on-focus' : tileSel ? ' on-sel' : '');
+    plate.className = 'plate' + (empty || hs.zone === null ? '' : hs.lift ? ' on-lift' : tileFocus ? ' on-focus' : tileSel ? ' on-sel' : '');
     plate.style.transform = 'translate3d(' + (anchor * g.pitch) + 'px,0,0)';
 
     cueL.style.left = (g.x - 72) + 'px'; cueR.style.left = (g.x + g.w + 24) + 'px';
@@ -1446,40 +1602,9 @@
     cueL.className = 'cue' + (!g.broad && !empty && scroll.first > 0 ? ' is-on' : '');
     cueR.className = 'cue' + (!g.broad && !empty && scroll.first + g.vis < n ? ' is-on' : '');
 
-    ax = g.x + 16 + anchor * g.pitch - off;
-    if (hs.mode === 'arrange' && !hs.lifted && (hs.zone === 'tiles' || hs.zone === 'act') && focusItem && focusItem.kind !== 'add') {
-      s = hs.arr.slots[anchor];
-      label = (s.removed ? 'Restore ' : 'Remove ') + app(s.id).name; width = actionWidth(label);
-      ax = clamp(ax + (g.tw - width) / 2, 112, 1808 - width);
-      setHTML(dockAction, '<span>' + esc(label) + '</span>');
-      dockAction.className = 'dock-action is-on' + (hs.zone === 'act' ? ' is-focus' : '');
-      dockAction.style.width = width + 'px';
-      dockAction.style.transform = 'translate3d(' + ax + 'px,0,0)';
-      attrs(dockAction, 'act', anchor, 'arrange.' + (s.removed ? 'restore.' : 'remove.') + s.id);
-    } else {
-      dockAction.className = 'dock-action';
-      dockAction.removeAttribute('data-z'); dockAction.removeAttribute('data-action');
-    }
     setHTML(dockEmpty, empty ? '<p>No apps on Home</p><button type="button" tabindex="-1" class="btn' + (hs.zone === 'empty' ? ' is-focus' : '') + '" data-z="empty" data-i="0" data-action="home.add-apps">' + icon('plus') + '<span>Add apps</span></button>' : '');
   }
 
-  function photoModeTransition(compact) {
-    if (photoMode !== null && photoMode !== compact) {
-      var ghost = phScene.cloneNode(true), token = ++photoTransitionToken;
-      ghost.removeAttribute('id'); ghost.setAttribute('aria-hidden', 'true');
-      Array.prototype.forEach.call(ghost.querySelectorAll('[id],[data-action],[data-z]'), function (el) {
-        el.removeAttribute('id'); el.removeAttribute('data-action'); el.removeAttribute('data-z');
-      });
-      ghost.className = 'ph-scene ph-ghost';
-      phScene.parentNode.appendChild(ghost);
-      phScene.className = 'ph-scene ph-incoming';
-      setTimeout(function () {
-        if (ghost.parentNode) ghost.parentNode.removeChild(ghost);
-        if (token === photoTransitionToken) phScene.className = 'ph-scene';
-      }, 180);
-    }
-    photoMode = compact;
-  }
   /* Each plate keeps a stationary, stage-registered field while its opacity changes.
      Reuse the hidden group for the next label; never animate plate width or position. */
   function renderPhotoPlate(id, width, height, y, state) {
@@ -1504,56 +1629,37 @@
     el.style.transform = 'translate3d(' + (-x) + 'px,' + (-y) + 'px,0)' + (S.c.bg === 'photo' && S.c.material === 'tint' && !REDUCED_MOTION ? ' scale(1.04)' : '');
   }
   function renderList(hs) {
-    var items = hs.items, n = items.length, compact = hs.mode === 'arrange', pitch = compact ? PH_COMPACT_PITCH : PH_PITCH;
-    var anchor = clamp(hs.i, 0, Math.max(0, n - 1)), first, off, width, slot, y, s, label, aw, plateState;
-    var rowFocus = hs.zone === 'apps' || hs.zone === 'tiles', remembered = hs.zone === 'util' || hs.zone === 'act' || hs.zone === 'ctl' || hs.zone === 'preview';
-    photoModeTransition(compact);
-    if (compact) {
-      first = clamp(scroll.photoArrange, anchor - 7, anchor - 1);
-      first = clamp(first, 0, Math.max(0, n - PH_COMPACT_VISIBLE));
-      scroll.photoArrange = first;
-    } else {
-      first = clamp(scroll.photo, anchor - 3, anchor - 1);
-      first = clamp(first, 0, Math.max(0, n - PH_FULL));
-      scroll.photo = first;
-    }
-    off = first * pitch; slot = anchor - first;
-    width = items[anchor] ? listPlateWidth(items[anchor].id, compact) : 360;
-    phList.className = 'ph-list' + (compact ? ' is-compact' : '');
+    var items = hs.items, n = items.length, anchor = clamp(hs.i, 0, Math.max(0, n - 1)), first, width, y, plateState;
+    var rowFocus = hs.zone === 'apps', remembered = hs.zone === 'util' || hs.zone === 'preview';
+    first = clamp(scroll.photo, anchor - 3, anchor - 1);
+    first = clamp(first, 0, Math.max(0, n - PH_FULL));
+    scroll.photo = first;
+    width = items[anchor] ? listPlateWidth(items[anchor].id) : 360;
     phList.style.height = PH_HEIGHT + 'px';
-    phRows.style.top = (compact ? 72 : 148) + 'px';
+    phRows.style.top = '148px';
     keyed(phRows, items, function (row, it, i) {
-      var typography = photoLabel(it.id, compact), focus = rowFocus && i === anchor, lifted = hs.lifted && i === anchor, markImage, body = '';
-      if (S.c.apps !== 'text') body += appMark(app(it.id), S.c.apps === 'icons' ? compact ? 64 : 88 : compact ? 60 : 84, S.c.apps === 'icons' ? compact ? 64 : 88 : compact ? 44 : 64, S.c.apps === 'icons' ? compact ? 52 : 72 : compact ? 42 : 54);
-      if (S.c.apps !== 'icons') body += '<span class="ph-name" style="font-size:' + typography.size + 'px;top:' + typography.top + 'px;line-height:' + typography.lineHeight + 'px">' + esc(app(it.id).name) + '</span>';
+      var typography = photoLabel(it.id), icons = S.c.apps === 'icons', markImage, body = '';
+      if (S.c.apps !== 'text') body += appMark(app(it.id), icons ? 88 : 84, icons ? 88 : 64, icons ? 72 : 54);
+      if (!icons) body += '<span class="ph-name" style="font-size:' + typography.size + 'px;top:' + typography.top + 'px;line-height:' + typography.lineHeight + 'px">' + esc(app(it.id).name) + '</span>';
       setContent(row, it.id + '|' + typography.size + '|' + S.c.bg + '|' + S.c.apps + '|' + homeFont(), '<span class="ph-group">' + body + '</span><span class="ph-move ph-move-up">' + icon('up') + '</span><span class="ph-move ph-move-down">' + icon('down') + '</span>');
       markImage = row.querySelector('.mark img');
       if (markImage) {
         markImage.onerror = function () { this.style.visibility = 'hidden'; };
         if (markImage.complete && !markImage.naturalWidth) markImage.style.visibility = 'hidden';
       }
-      row.className = 'ph-row k-' + it.kind + (focus ? ' is-focus' : '') + (remembered && i === anchor ? ' is-sel' : '') + (lifted ? ' is-lifted' : '')
-        + (lifted && i === 0 ? ' no-up' : '') + (lifted && i === n - 1 ? ' no-down' : '')
-        + (it.kind === 'app' && S.press === it.id ? ' is-press' : '');
-      row.style.width = (compact ? listPlateWidth(it.id, compact) : 1200) + 'px'; row.style.height = pitch + 'px';
-      row.style.transform = 'translate3d(0,' + (i * pitch) + 'px,0)';
+      row.className = 'ph-row k-app' + (rowFocus && i === anchor ? ' is-focus' : '') + (remembered && i === anchor ? ' is-sel' : '') + (S.press === it.id ? ' is-press' : '')
+        + (hs.lift && i === anchor ? ' is-lifted' + (hs.lift.fixed || i === 0 ? ' no-up' : '') + (hs.lift.fixed || i === n - 1 ? ' no-down' : '') : '');
+      row.style.width = (hs.lift && i === anchor ? width : 1200) + 'px'; row.style.height = PH_PITCH + 'px';
+      row.style.transform = 'translate3d(0,' + (i * PH_PITCH) + 'px,0)';
       row.setAttribute('role', 'button'); row.setAttribute('aria-label', app(it.id).name);
-      attrs(row, compact ? 'tile' : 'app', i, compact ? 'arrange.' + (it.kind === 'ph' ? 'placeholder.' : 'tile.') + it.id : 'home.app.' + it.id);
+      attrs(row, 'app', i, 'home.app.' + it.id);
     });
-    phRows.style.transform = 'translate3d(0,' + (-off) + 'px,0)';
-    y = (compact ? PH_COMPACT_TOP + 2 : PH_TOP + 1) + slot * pitch;
-    plateState = !n || hs.zone === null ? '' : hs.lifted ? 'on-lift' : S.c.focus === 'glass' && rowFocus ? 'on-focus' : S.c.focus === 'glass' && remembered ? 'on-sel' : '';
-    renderPhotoPlate(items[anchor] ? items[anchor].id : '', width, compact ? 88 : 134, y, plateState);
-    if (compact && !hs.lifted && (hs.zone === 'tiles' || hs.zone === 'act') && items[anchor]) {
-      s = hs.arr.slots[anchor]; label = (s.removed ? 'Restore ' : 'Remove ') + app(s.id).name; aw = actionWidth(label);
-      setHTML(phAction, '<span>' + esc(label) + '</span>');
-      phAction.className = 'ph-action is-on' + (hs.zone === 'act' ? ' is-focus' : '');
-      phAction.style.width = aw + 'px';
-      phAction.style.transform = 'translate3d(' + (112 + width + 24) + 'px,' + (PH_COMPACT_TOP + slot * pitch + 12) + 'px,0)';
-      attrs(phAction, 'act', anchor, 'arrange.' + (s.removed ? 'restore.' : 'remove.') + s.id);
-    } else { phAction.className = 'ph-action'; phAction.removeAttribute('data-z'); phAction.removeAttribute('data-action'); }
-    phEmpty.className = 'ph-empty' + (!compact && !n ? ' is-on' : '');
-    setHTML(phEmpty, !compact && !n ? '<p>No apps on Home</p><button type="button" tabindex="-1" class="btn' + (hs.zone === 'empty' ? ' is-focus' : '') + '" data-z="empty" data-i="0" data-action="home.add-apps">' + icon('plus') + '<span>Add apps</span></button>' : '');
+    phRows.style.transform = 'translate3d(0,' + (-first * PH_PITCH) + 'px,0)';
+    y = PH_TOP + 1 + (anchor - first) * PH_PITCH;
+    plateState = !n || hs.zone === null ? '' : hs.lift ? 'on-lift' : S.c.focus === 'glass' && rowFocus ? 'on-focus' : S.c.focus === 'glass' && remembered ? 'on-sel' : '';
+    renderPhotoPlate(items[anchor] ? items[anchor].id : '', width, 134, y, plateState);
+    phEmpty.className = 'ph-empty' + (n ? '' : ' is-on');
+    setHTML(phEmpty, n ? '' : '<p>No apps on Home</p><button type="button" tabindex="-1" class="btn" data-z="empty" data-i="0" data-action="home.add-apps">' + icon('plus') + '<span>Add apps</span></button>');
   }
 
   /* Sheets: a frame is built once per view/mode; fill() updates its slots. Persistent
@@ -1566,7 +1672,7 @@
     else sheetView.removeAttribute('aria-modal');
     sceneEl.setAttribute('aria-hidden', sheet || isSettingsDetail(t) ? 'true' : 'false');
     if (!sheet) { sheetView.innerHTML = ''; sheetKey = ''; return; }
-    key = t.id + '|' + (t.mode || '') + '|' + (t.msg || '') + '|' + S.variant + '|' + S.c.bg;
+    key = t.id + '|' + (t.mode || '') + '|' + (t.msg || '') + '|' + S.c.bg;
     if (key !== sheetKey) {
       sheetView.innerHTML = FRAMES[t.id](t);
       sheetKey = key; slotEls = {};
@@ -1616,7 +1722,8 @@
         + command({ action: 'settings.retry', label: 'Try again' }, '<span>Try again</span>', 'setting-retry');
     }
     setHTML(appearanceStatus, status);
-    hint = selected.disabled ? '' : selected.action === 'settings.back' ? 'Return to ' + parentName(t) : selected.action === 'settings.retry' ? 'Retry this change' : selected.axis ? 'Apply selected setting' : selected.action === 'background.wallpaper' ? 'Choose a wallpaper' : selected.action === 'background.rotation' ? 'Choose a rotation interval' : selected.action === 'background.photos' ? 'Choose where photos come from' : selected.action === 'background.another' ? 'Show another random photo'
+    hint = selected.disabled ? '' : selected.action === 'settings.back' ? 'Return to ' + parentName(t) : selected.action === 'settings.retry' ? 'Retry this change' : selected.axis === 'order' && selected.value === 'recent' ? 'Put the app you opened last first' : selected.axis ? 'Apply selected setting' : selected.action === 'background.wallpaper' ? 'Choose a wallpaper' : selected.action === 'background.rotation' ? 'Choose a rotation interval' : selected.action === 'background.photos' ? 'Choose where photos come from' : selected.action === 'background.another' ? 'Show another random photo'
+      : selected.action === 'weather.city' ? 'Search for a city'
       : selected.action === 'about.whatsnew' ? 'Read what’s new' : selected.action === 'about.privacy' ? 'Read the privacy policy' : selected.action.indexOf('about.') === 0 ? 'Show a code to scan with your phone' : 'Open on the TV';
     setHTML(appearanceDesc, hint ? '<span class="remote-key">OK</span><span>' + esc(hint) + '</span>' : '');
   }
@@ -1686,34 +1793,20 @@
      shares its position without changing the control's identity or key behaviour. */
   function renderFocusStatus(t) {
     if (isSettingsDetail(t)) { focusStatus.className = 'focus-status'; return; }
-    var root = isSettingsDetail(top()) ? appearanceEl : sheetEl.hidden ? homeEl : sheetEl, active = root.querySelectorAll('.is-focus[data-action]'), target = null, text = S.err ? 'Not saved. OK tries again.' : '', i, r, sr, scale, x, y, w, action, solid, photoRow = false, photoFree = false;
+    var root = sheetEl.hidden ? homeEl : sheetEl, active = root.querySelectorAll('.is-focus[data-action]'), target = null, text = S.err ? 'Not saved. OK tries again.' : '', i, r, sr, scale, x, y, w, action, solid, photoRow;
     Array.prototype.forEach.call(stage.querySelectorAll('.has-local-status'), function (el) { el.className = el.className.replace(/\s+has-local-status/g, ''); });
     for (i = 0; i < active.length; i++) if (renderedAction(active[i])) { target = active[i]; break; }
-    if (!text && t.id === 'arrange' && (t.f.zone === 'act' || t.f.zone === 'tiles')) {
-      var slot = t.slots[t.f.i];
-      if (slot && !slot.removed && t.f.zone === 'act' && S.c.home.length === 1) text = LAST;
-    }
-    if (!text && S.note === LAST && t.id === 'arrange') text = LAST;
     if (!target || !text) { focusStatus.className = 'focus-status'; return; }
     if (target.parentNode === utilsEl && utilsEl.className.indexOf('is-icons') >= 0) { renderUtilFocusLabel(target); focusStatus.className = 'focus-status'; return; }
-    // Photo action pills stay on one line; the header already carries this status.
-    if (S.c.layout === 'list' && t.id === 'arrange' && !t.lifted && (t.f.zone === 'act' || t.f.zone === 'tiles')) { focusStatus.className = 'focus-status'; return; }
     photoRow = S.c.layout === 'list' && target.className.indexOf('ph-row') >= 0;
-    if (photoRow && phAction.className.indexOf('is-on') >= 0) target = phAction;
-    else if (photoRow) photoFree = true;
     target.className += ' has-local-status';
     action = target.getAttribute('data-action');
     r = target.getBoundingClientRect(); sr = stage.getBoundingClientRect(); scale = sr.width / 1920 || 1;
     x = (r.left - sr.left) / scale; y = (r.top - sr.top) / scale; w = r.width / scale;
-    if (photoFree) { x = 112 + parseFloat(phPlates[photoPlateIndex].style.width) + 24; y += (r.height / scale - 28) / 2; w = 400; }
-    else if (action.indexOf('home.app.') === 0 || action.indexOf('arrange.tile.') === 0 || action.indexOf('arrange.placeholder.') === 0) y += 171;
-    else if (action.indexOf('apps.order.') === 0) y += 86;
-    else if (action.indexOf('apps.toggle.') === 0 || action.indexOf('apps.add.') === 0) y += 164;
-    else if (action.indexOf('layout.') === 0) y += 54;
-    else y += action.indexOf('arrange.remove.') === 0 || action.indexOf('arrange.restore.') === 0 ? 43 : 40;
-    solid = /(?:^|\s)(?:u|btn|er-rm|dock-action|set-row|ph-action)(?:\s|$)/.test(target.className) && target.parentNode !== utilsEl && target.parentNode.className.indexOf('s-head') < 0;
-    if (target === phAction && target.className.indexOf('is-focus') < 0) solid = false;
-    focusStatus.className = 'focus-status is-on' + (solid ? ' dark-ink' : '') + (photoFree ? ' photo-status' : '');
+    if (photoRow) { x = 112 + parseFloat(phPlates[photoPlateIndex].style.width) + 24; y += (r.height / scale - 28) / 2; w = 400; }
+    else y += action.indexOf('home.app.') === 0 ? 171 : 40;
+    solid = /(?:^|\s)(?:u|btn|er-rm|set-row)(?:\s|$)/.test(target.className) && target.parentNode !== utilsEl && target.parentNode.className.indexOf('s-head') < 0;
+    focusStatus.className = 'focus-status is-on' + (solid ? ' dark-ink' : '') + (photoRow ? ' photo-status' : '');
     focusStatus.textContent = text;
     focusStatus.style.left = clamp(x + 8, 112, 1808 - Math.min(w - 16, 800)) + 'px';
     focusStatus.style.top = clamp(y, 72, 988) + 'px';
@@ -1736,6 +1829,7 @@
         + '<div class="ed-home" data-slot="home"></div><div class="ed-order-break" data-slot="break">Then scroll</div><div class="ed-other-view" data-slot="ov"><div class="ed-other" data-slot="other"></div></div><div class="ed-origin" data-slot="origin"></div>'
         + '<div class="row-cue editor-before" data-slot="otherBefore" aria-hidden="true">' + icon('up') + '</div><div class="row-cue editor-after" data-slot="otherAfter" aria-hidden="true">' + icon('down') + '</div>';
     },
+    city: function () { return '<h2 class="s-title">Weather city</h2><p class="city-query" data-slot="query" aria-live="polite"></p><div class="city-keys" data-slot="keys"></div><p class="city-status" data-slot="status" aria-live="polite"></p><div class="city-results" data-slot="results" role="listbox" aria-label="Cities found"></div>'; },
     settings: function () { return '<h2 class="s-title">Settings</h2><div class="settings-overview" data-slot="list"></div><p class="settings-overview-hint"><span class="remote-key">OK</span><span>Open selected group</span></p>'; },
     message: function (t) {
       var m = messageContent(t);
@@ -1770,20 +1864,24 @@
     },
     editor: function (t, el) {
       var f = t.f, H = t.lifted ? t.lifted.order : S.c.home, O = otherGroups(), list = O.recent.concat(O.rest), full = S.c.home.length >= CAP;
-      var entries = [], ys = [], y = 0, yf, minTop, maxTop = 0, rowEnd, before = false, afterRows = false;
+      var entries = [], ys = [], y = 0, yf, minTop, maxTop = 0, rowEnd, before = false, afterRows = false, homeOff;
       var hint = catalog.error ? catalog.error : catalog.loading ? 'Loading installed apps…' : f.zone === 'head' && f.h === 0 ? undoCaption() : f.zone === 'home' && f.part === 'remove' ? (H.length <= 1 ? LAST : app(H[f.i]).name + ' stays installed.') : '';
       setHTML(el.sub, editStatus(hint, t.lifted ? 'Moving ' + app(t.lifted.id).name + '. OK places it, Back puts it back.' : ''));
       setHTML(el.head, headButtons([['undo', 'Undo', S.undo.length ? '' : 'is-idle', 'undo'], ['done', 'Done', '', 'check']], f.zone === 'head' ? f.h : -1, 'editor'));
       el.head.className = 's-head' + (f.zone === 'head' ? ' is-awake' : '');
-      setHTML(el.lh, 'On Home <span class="s-count">' + S.c.home.length + ' of ' + CAP + '</span>');
-      el['break'].className = 'ed-order-break' + (H.length > editorCut() ? ' is-on' : '');
-      el['break'].style.top = (264 + editorCut() * ED_ROW) + 'px';
+            // More apps than fit: the column follows the focused row.
+      if (f.zone === 'home' || t.lifted) t.homeTop = clamp(t.homeTop, f.i - ED_HOME_VISIBLE + 1, f.i);
+      t.homeTop = clamp(t.homeTop, 0, Math.max(0, H.length - ED_HOME_VISIBLE)); homeOff = editorHomeY(t.homeTop);
+setHTML(el.lh, 'On Home <span class="s-count">' + S.c.home.length + ' of ' + CAP + (H.length > ED_HOME_VISIBLE ? t.homeTop > 0 ? t.homeTop + ED_HOME_VISIBLE < H.length ? ' · more above and below' : ' · more above' : ' · more below' : '') + '</span>');
+      el['break'].className = 'ed-order-break' + (H.length > editorCut() && t.homeTop <= editorCut() ? ' is-on' : '');
+      el['break'].style.top = (264 + editorCut() * ED_ROW - homeOff) + 'px';
 
       keyed(el.home, H.map(function (id) { return { key: id, id: id }; }), function (row, it, i) {
         var a = app(it.id), here = f.zone === 'home' && i === f.i, lifted = !!t.lifted && i === f.i;
         setContent(row, it.id, '<div class="er-name" role="button"><span class="panel-content"><span class="er-num"></span>' + smallMark(a) + '<span class="er-text">' + esc(a.name) + '</span><span class="er-move">' + icon('updown') + '</span></span></div><div class="er-rm" role="button"><span></span></div>');
         row.className = 'er' + (here ? ' is-active' : '') + (lifted ? ' is-lifted' : '');
-        row.style.transform = 'translate3d(' + (lifted ? 16 : 0) + 'px,' + editorHomeY(i) + 'px,0)';
+        row.style.transform = 'translate3d(' + (lifted ? 16 : 0) + 'px,' + (editorHomeY(i) - homeOff) + 'px,0)';
+        row.style.visibility = i >= t.homeTop && i < t.homeTop + ED_HOME_VISIBLE ? 'visible' : 'hidden';
         row.querySelector('.er-num').textContent = String(i + 1);
         row.firstChild.className = 'er-name' + (here && (f.part === 'name' || lifted) ? ' is-focus' : '');
         row.lastChild.className = 'er-rm' + (here && f.part === 'remove' && !lifted ? ' is-focus' : '') + (H.length <= 1 ? ' is-limit' : '');
@@ -1791,8 +1889,8 @@
         attrs(row.firstChild, 'name', i, 'editor.move.' + it.id);
         attrs(row.lastChild, 'remove', i, 'editor.remove.' + it.id);
       });
-      el.origin.className = 'ed-origin' + (t.lifted && t.lifted.from !== f.i ? ' is-on' : '');
-      if (t.lifted) el.origin.style.transform = 'translate3d(0,' + (264 + editorHomeY(t.lifted.from) + 16) + 'px,0)';
+      el.origin.className = 'ed-origin' + (t.lifted && t.lifted.from !== f.i && t.lifted.from >= t.homeTop && t.lifted.from < t.homeTop + ED_HOME_VISIBLE ? ' is-on' : '');
+      if (t.lifted) el.origin.style.transform = 'translate3d(0,' + (264 + editorHomeY(t.lifted.from) + 16 - homeOff) + 'px,0)';
 
       if (O.recent.length) { entries.push({ key: 'sep-recent', sep: 'Recently removed', y: y }); y += ED_SEP; }
       O.recent.forEach(function (id) { entries.push({ key: id, id: id, y: y }); ys.push(y); y += ED_ROW; });
@@ -1827,10 +1925,23 @@
       el.otherBefore.className = 'row-cue editor-before' + (before ? ' is-on' : '');
       el.otherAfter.className = 'row-cue editor-after' + (afterRows ? ' is-on' : '');
     },
+    city: function (t, el) {
+      var f = t.f, n = t.results.length;
+      setHTML(el.query, t.q ? '<span class="city-text">' + esc(t.q).replace(/ /g, '&nbsp;') + '</span><span class="city-caret" aria-hidden="true"></span>' : '<span class="city-hint">Type the first letters of a city</span>');
+      setHTML(el.keys, CITY_KEYS.map(function (key, i) {
+        var label = key === 'space' ? 'Space' : key === 'delete' ? 'Delete' : key;
+        return '<button type="button" tabindex="-1" class="city-key' + (key.length > 1 ? ' is-word' : '') + (f.zone === 'keys' && f.k === i ? ' is-focus' : '') + '" data-z="key" data-i="' + i + '" data-action="city.key.' + key.toLowerCase() + '" aria-label="' + label + '">' + label + '</button>';
+      }).join(''));
+      setHTML(el.status, esc(S.err ? 'Couldn’t save. Nothing changed.' : t.error || (t.loading ? 'Searching…' : t.q.trim().length < 2 ? 'Results appear here after two letters.' : n ? 'Right reaches the results. OK chooses one.' : 'No city found. Check the spelling.')));
+      setHTML(el.results, t.results.map(function (c, i) {
+        var where = [c.region !== c.name ? c.region : '', c.country].filter(Boolean).join(', ');
+        return '<button type="button" tabindex="-1" role="option" class="city-result' + (f.zone === 'results' && f.r === i ? ' is-focus' : '') + '" data-z="result" data-i="' + i + '" data-action="city.result.' + i + '"><span class="city-name">' + esc(c.name) + '</span><span class="city-where">' + esc(where) + '</span></button>';
+      }).join(''));
+    },
     settings: function (t, el) {
       var html = '', rows = settingsRows();
       // More than six groups (Weather and About on Android TV) use shorter rows, so all fit above the hint.
-      el.list.className = 'settings-overview' + (rows.length > 6 ? ' is-compact' : '');
+      el.list.className = 'settings-overview' + (rows.length > 6 ? ' is-compact' : '') + (rows.length > 8 ? ' is-dense' : '');
       rows.forEach(function (r) {
         html += '<button type="button" tabindex="-1" class="settings-group' + (r.id === t.f.id ? ' is-focus' : '') + '" data-z="row" data-i="0" data-id="' + r.id + '" data-action="settings.' + (r.id === 'editor' ? 'editor' : 'group.' + r.id) + '"><span class="settings-group-copy"><span class="settings-group-name">' + esc(r.label) + '</span><span class="settings-group-value">' + esc(r.value) + '</span></span>' + icon('right') + '</button>';
       });
@@ -1990,16 +2101,17 @@
   function updateClock() {
     clearTimeout(clockTimer);
     if (document.hidden) return;
-    if (top().id === 'home' || isSettingsDetail(top())) renderCaption(top(), homeState(top()));
+    if (S.idle) render();
+    else if (top().id === 'home' || isSettingsDetail(top())) renderCaption(top(), homeState(top()));
     refreshWeather();
     if (S.c.photos === 'google' && S.c.bg === 'photo' && !isGoogle(wall(S.c.wall)) && Date.now() - ambient.at > AMBIENT_RETRY_MS) streamAmbient();
     clockTimer = setTimeout(updateClock, 60000 - (Date.now() % 60000) + 30);
   }
   function focusStage() { try { stage.focus({ preventScroll: true }); } catch (e) { stage.focus(); } }
-  function after() { norm(); render(); syncRotation(); }
+  function after() { norm(); render(); syncRotation(); armIdle(); }
   function goScene(name) {
     if (top().id === 'wallpaper') cancelWallpaperTimer(top());
-    S.stack = [S.stack[0]]; S.stack[0].f.zone = 'apps'; clearSession(); restoreLook();
+    S.stack = [S.stack[0]]; S.stack[0].f.zone = 'apps'; S.stack[0].lift = null; S.idle = false; clearSession(); restoreLook();
     if (name === 'apps') openApps();
     else if (name === 'settings') openSettings();
     else if (name === 'appearance') { openSettings(); top().f.id = 'background'; S.settingsFocus = 'background'; openAppearance('background'); }
@@ -2031,23 +2143,22 @@
   }
   function pointAt(el) {
     var t = top(), v = V[t.id];
+    if (wake()) return;
     norm();
     if (v.point) v.point(t, el.getAttribute('data-z'), +el.getAttribute('data-i'), el.getAttribute('data-id'));
     norm();
     render();
-    syncRotation();
+    syncRotation(); armIdle();
   }
 
   utilsEl.addEventListener('mouseover', function (ev) {
     var b = ev.target, t = top(), z, i;
-    if (utilsEl.className.indexOf('quiet-utils') < 0 || t.lifted) return;
     while (b && b !== utilsEl && !(b.getAttribute && b.getAttribute('data-z'))) b = b.parentNode;
     if (!b || b === utilsEl || (ev.relatedTarget && b.contains(ev.relatedTarget))) return;
     z = b.getAttribute('data-z'); i = Number(b.getAttribute('data-i'));
-    if ((t.id !== 'home' || z !== 'util') && (t.id !== 'arrange' || z !== 'ctl')) return;
+    if (t.id !== 'home' || z !== 'util' || t.lift || S.idle) return;
     if (t.f.zone === z && t.f.u === i) return;
-    t.f.zone = z; t.f.u = i;
-    if (z === 'util') S.lastUtil = i;
+    t.f.zone = z; t.f.u = i; S.lastUtil = i;
     render();
   });
   stage.addEventListener('click', function (ev) {
@@ -2057,21 +2168,33 @@
     if (!el || el === stage) return;
     pointAt(el);
   });
-  var heldKeys = {};
+  var heldKeys = {}, holdTimer = 0, holdCode = 0;
+  function cancelHold() { clearTimeout(holdTimer); holdTimer = 0; holdCode = 0; }
   document.addEventListener('keydown', function (ev) {
     var code = ev.keyCode, k = KEYS[code];
     if (code === 9) { ev.preventDefault(); return; }
     if (!k || ev.metaKey || ev.ctrlKey || ev.altKey) return;
     ev.preventDefault();
     if (k === 'ok' || k === 'back') { if (ev.repeat || heldKeys[code]) return; heldKeys[code] = true; }
+    // OK on a Home app waits for the release: a short press opens the app, a held one picks it up.
+    if (k === 'ok' && canLift()) {
+      cancelHold(); holdCode = code;
+      holdTimer = setTimeout(function () { cancelHold(); if (liftStart()) after(); }, HOLD_MS);
+      return;
+    }
+    cancelHold();
     press(k);
   });
-  document.addEventListener('keyup', function (ev) { delete heldKeys[ev.keyCode]; });
-  window.addEventListener('blur', function () { heldKeys = {}; });
+  document.addEventListener('keyup', function (ev) {
+    var short = holdTimer && holdCode === ev.keyCode;
+    delete heldKeys[ev.keyCode];
+    if (short) { cancelHold(); press('ok'); }
+  });
+  window.addEventListener('blur', function () { heldKeys = {}; cancelHold(); });
   window.addEventListener('focus', function () { release(); focusStage(); after(); updateClock(); });
   document.addEventListener('visibilitychange', function () {
-    heldKeys = {};
-    if (document.hidden) { pauseRotation(); clearTimeout(clockTimer); }
+    heldKeys = {}; cancelHold();
+    if (document.hidden) { pauseRotation(); clearTimeout(clockTimer); clearTimeout(idleTimer); S.idle = false; if (S.stack[0].lift) { S.stack[0].lift = null; S.err = null; } }
     else { release(); after(); updateClock(); focusStage(); }
   });
   window.addEventListener('resize', fit);
@@ -2091,6 +2214,8 @@
     out.candidate = out.focusedChoice ? { axis: item.axis, value: item.value, action: item.action, pending: !!S.pending, pendingTarget: S.pending ? S.pending.target : null } : null;
     out.wallpaperPicker = t.id === 'wallpaper' ? { candidate: t.walls[t.i].id, applied: S.c.wall, shown: S.wallShown, pending: t.previewDue || S.wallPending,
       queuedApplying: !!t.applyPending, applyPending: t.applyPending, failed: t.failedId, zone: t.f.zone, top: t.top, visible: WALL_VISIBLE, backdrop: IMG.bg.src } : null;
+    out.lift = t.lift ? { id: t.lift.id, order: t.lift.order.slice(), fixed: t.lift.fixed } : null; out.idle = S.idle; out.shownHome = homeList().slice();
+    out.cityPicker = t.id === 'city' ? { q: t.q, results: t.results.slice(), loading: t.loading, error: t.error, zone: t.f.zone } : null;
     out.undo = S.undo.map(function (u) { return u.label; }); out.storageOk = storageOk;
     out.weatherState = { data: weather.data, error: weather.error, loading: weather.loading, shown: weatherShown() };
     out.ambient = { loading: ambient.loading, error: ambient.error, photos: WALLS.filter(isGoogle).map(function (w) { return w.id; }), gallery: gallery().map(function (w) { return w.id; }) };
@@ -2103,6 +2228,7 @@
   };
   QA.ready = function () { return fontsReady && !S.pending && !!S.shown && S.shown.bg === S.c.bg && S.shown.wall === S.c.wall && S.shown.font === S.c.font; };
   QA.nav = function () { var keys = arguments.length === 1 && Array.isArray(arguments[0]) ? arguments[0] : Array.prototype.slice.call(arguments); keys.forEach(function (key) { if (!NAV[key]) throw new Error('Unknown key'); press(NAV[key]); }); return QA.state(); };
+  QA.hold = function () { if (liftStart()) after(); return QA.state(); };
   QA.look = function (patch) { setLook(patch, {}); return QA.state(); };
   QA.scene = function (name) { if (['home', 'apps', 'settings', 'appearance', 'editor'].indexOf(name) < 0) throw new Error('Unknown view'); goScene(name); return QA.state(); };
   QA.activate = function (action) { return activate(action) ? QA.state() : null; };
@@ -2112,6 +2238,6 @@
   cueL.innerHTML = icon('left'); cueR.innerHTML = icon('right');
   initialise();
   setLook({}, { transient: true, startup: true });
-  norm(); render(); fit(); focusStage(); updateClock(); syncRotation();
+  norm(); render(); fit(); focusStage(); updateClock(); syncRotation(); armIdle();
   if (S.c.photos === 'google' && S.c.mode === 'open' && isGoogle(wall(S.c.wall))) streamAmbient();
 })();

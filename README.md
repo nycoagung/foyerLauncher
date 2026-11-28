@@ -8,7 +8,7 @@ A calm, uncluttered home screen for smart TVs of many brands, and a way to clear
 
 ## Overview
 
-FoyerLauncher replaces the busy, ad-filled home screen of a smart TV with a quiet one. Home shows up to nine apps you choose over a full-screen photograph, with the clock and, on Android TV, the weather. There are no recommendations, rows of content or ads.
+FoyerLauncher replaces the busy, ad-filled home screen of a smart TV with a quiet one. Home shows up to twelve apps you choose over a full-screen photograph, with the clock and, on Android TV, the weather. There are no recommendations, rows of content or ads.
 
 It also clears out what TV makers preinstall. On **Android TV and Google TV sets and boxes**, it hides ad and recommendation services, viewing trackers, store demos and apps you don't use, from researched lists for **Sony, TCL, Hisense, Xiaomi, Philips, Sharp, Panasonic, Toshiba, Nvidia Shield, Chromecast with Google TV, Google TV Streamer, Walmart onn. and Amazon Fire TV**, plus a common list for any other Android TV. You choose what goes. Nothing is uninstalled, and a restore script made for your TV puts everything back.
 
@@ -23,7 +23,7 @@ On **Samsung Tizen TVs** it runs as a signed Tizen web app, as it did in [CleanF
 ## Functionalities
 
 - **Two layouts:** a glass Dock along the bottom of the photograph, or a text List on a dark or light background.
-- **Up to nine Home apps**, arranged with the remote. All apps lists everything installed; apps without a bundled logo use their own icon.
+- **Up to twelve Home apps**, arranged with the remote; hold OK on one to move or remove it in place. All apps lists everything installed; apps without a bundled logo use their own icon.
 - **Starts with the apps you have:** on Android TV, Home begins with whichever of Live TV, YouTube, Netflix, Prime Video, Disney+, Kodi and VLC are installed. Live TV opens whichever app shows the TV's channels.
 - **Fifteen bundled photographs**, with glass materials rendered ahead of time so the TV never blurs anything live.
 - **Google ambient photos (Android TV, optional):** Settings → Background → Photos → Google ambient streams a random photo from the set Google's ambient mode shows. Only three are kept: the photo on screen, the one before it and the next.

@@ -47,7 +47,7 @@ async function closePage() { if (current) { await current.close(); current = nul
 
 function installBridge({ catalog, inputs, weather, ambient, ambientDelay, platform, tvApp, localMarks }) {
   const reply = value => JSON.stringify({ ok: true, value });
-  window.__android = { calls: [], fail: false, weather, ambient, ambientCalls: [] };
+  window.__android = { calls: [], fail: false, weather, ambient, ambientCalls: [], places: [], searches: [] };
   const record = (method, arg) => {
     window.__android.calls.push({ method, arg });
     return window.__android.fail ? JSON.stringify({ ok: false, error: 'Unavailable for QA' }) : reply(null);
@@ -64,6 +64,14 @@ function installBridge({ catalog, inputs, weather, ambient, ambientDelay, platfo
     settings: () => record('settings'),
     // Like the shell: answer later, through the page's reply hook.
     weather: id => setTimeout(() => window.FoyerAndroidReply(id, JSON.stringify(window.__android.weather)), 0),
+    weatherAt: (id, latitude, longitude) => { window.__android.places.push([latitude, longitude]); setTimeout(() => window.FoyerAndroidReply(id, JSON.stringify(window.__android.weather)), 0); },
+    cities: (id, query) => {
+      window.__android.searches.push(query);
+      const found = /^syd/i.test(query) ? [{ name: 'Sydney', admin1: 'New South Wales', country: 'Australia', latitude: -33.86785, longitude: 151.20732 },
+        { name: 'Sydney <img src=x onerror="window.__cityXss=1">', admin1: 'Nova Scotia', country: 'Canada', latitude: 46.1351, longitude: -60.1831 }, { name: 'Nowhere', latitude: 'x', longitude: 0 }] : [];
+      setTimeout(() => window.FoyerAndroidReply(id, JSON.stringify({ ok: true, value: found })), 0);
+    },
+    weatherFrom: (id, place) => { window.__android.places.push(place); setTimeout(() => window.FoyerAndroidReply(id, JSON.stringify(window.__android.weather)), 0); },
     // Like the shell's stream: the photo after `current` (cycling, for repeatable checks), keeping only
     // the current and new photos, which survive reloads of this page like the TV's cache.
     ambientList: () => reply(JSON.parse(sessionStorage.getItem('__ambient') || '[]')),
@@ -80,7 +88,7 @@ function installBridge({ catalog, inputs, weather, ambient, ambientDelay, platfo
     }
   };
 }
-async function page({ bridge = true, query = '', weather = WEATHER, addressBlocked = false, seed = null, ambient = AMBIENT, ambientDelay = 50,
+async function page({ bridge = true, query = '', weather = WEATHER, addressBlocked = false, seed = null, ambient = AMBIENT, ambientDelay = 50, inputs = INPUTS,
   catalog = CATALOG, platform = 'Google TV', tvApp = LIVE_TV, localMarks = null } = {}) {
   current = await preview.browser.newPage({ viewport: { width: 1920, height: 1080 }, timezoneId: 'Australia/Sydney' });
   current.setDefaultTimeout(10000);
@@ -103,7 +111,7 @@ async function page({ bridge = true, query = '', weather = WEATHER, addressBlock
     route.fulfill({ path: root + 'app/assets/' + (/^(\.jpg|-thumb\.jpg|-panel\.jpg)$/.test(suffix) ? 'wallpapers/' : 'materials/') + name + suffix });
   });
   await current.route(/\/home\/assets\/icons\/local\/[a-z0-9-]+\.svg$/, route => route.fulfill({ path: root + 'app/assets/icons/tubi.svg' }));
-  if (bridge) await current.addInitScript(installBridge, { catalog, inputs: INPUTS, weather, ambient, ambientDelay, platform, tvApp, localMarks });
+  if (bridge) await current.addInitScript(installBridge, { catalog, inputs, weather, ambient, ambientDelay, platform, tvApp, localMarks });
   await current.goto(preview.baseURL + '/home/' + query);
   await current.waitForFunction(() => window.FoyerQA && FoyerQA.ready && FoyerQA.ready(), null, { timeout: 15000 });
 }
@@ -167,7 +175,7 @@ try {
     await current.evaluate(() => window.dispatchEvent(new Event('focus')));
     await library();
     const names = await current.locator('[data-action^="apps.open."] .label').allTextContents();
-    check('All apps lists the bridge catalogue', names.length === CATALOG.length && names.includes('Family TV'), names);
+    check('All apps lists the bridge catalogue', names.length === CATALOG.length + INPUTS.length && names.includes('Family TV') && names.includes('HDMI 1'), names);
     check('Known brand gets its bundled mark', await current.locator('[data-action="apps.open.com.spotify.tv.android"] [data-mark="spotify"]').count() === 1);
     await current.waitForFunction(() => { const img = document.querySelector('[data-action="apps.open.com.example.family"] img'); return img && img.complete && img.naturalWidth > 0; });
     check('Other apps use their Android icon', await current.locator('[data-action="apps.open.com.example.family"] .has-native-icon').count() === 1);
@@ -186,6 +194,24 @@ try {
     await nav('right', 'ok'); await current.waitForFunction(() => window.__android.calls.length === 1);
     check('OK switches to the focused input', JSON.stringify(await lastCall()) === JSON.stringify({ method: 'openInput', arg: INPUTS[1].id }), await lastCall());
     check('Sheet closes after switching', (await state()).view === 'home');
+  });
+  await run('An input on Home', async () => {
+    const id = 'input.pkg_.Service_HW2';
+    await page(); await library();
+    check('Inputs are listed with the apps', (await state()).catalog.ids.includes(id) && (await state()).catalog.ids.includes('input.pkg_.Service_HW3'), (await state()).catalog.ids);
+    check('An input\'s name stays text', !(await current.evaluate(() => window.__inputXss)));
+    await closePage();
+    await page({ inputs: [{ id: 'pkg/a b', name: 'HDMI 1' }, { id: 'pkg/a_b', name: 'HDMI 2' }] }); await library();
+    const alike = (await state()).catalog.ids;
+    check('Two inputs whose IDs look alike are both listed', alike.includes('input.pkg_a_b') && alike.includes('input.pkg_a_b.2'), alike);
+    await closePage(); await page(); await library();
+    await call('scene', 'editor'); await current.waitForFunction(() => !FoyerQA.state().catalog.loading);
+    await act('editor.add.' + id);
+    check('An input can be added to Home', (await state()).home.includes(id) && (await state()).appRecords.some(a => a.id === id && a.input === INPUTS[0].id));
+    await current.reload(); await current.waitForFunction(() => window.FoyerQA && FoyerQA.ready && FoyerQA.ready());
+    check('The input is on Home after a restart, before the TV is asked again', (await state()).home.includes(id) && !(await state()).catalog.loaded && await current.locator('[data-action="home.app.' + id + '"] .input-mark').count() === 1);
+    await act('home.app.' + id); await current.waitForFunction(() => window.__android.calls.length === 1);
+    check('OK on the tile switches to that input', JSON.stringify(await lastCall()) === JSON.stringify({ method: 'openInput', arg: INPUTS[0].id }), await lastCall());
   });
   await run('Android TV names its own home', async () => {
     await page({ platform: 'Android TV' });
@@ -263,7 +289,7 @@ try {
       const rows = [...document.querySelectorAll('.settings-group')], hint = document.querySelector('.settings-overview-hint').getBoundingClientRect();
       return { count: rows.length, last: rows.at(-1).getAttribute('data-id'), clear: rows.every(r => r.getBoundingClientRect().bottom <= hint.top) };
     });
-    check('About is the last Settings group and every group fits above the hint', fit.count === 8 && fit.last === 'about' && fit.clear, fit);
+    check('About is the last Settings group and every group fits above the hint', fit.count === 9 && fit.last === 'about' && fit.clear, fit);
     await act('settings.group.about');
     check('About lists the version, privacy policy and links', JSON.stringify(await call('actions')) === JSON.stringify(['settings.back', 'about.whatsnew', 'about.privacy', 'about.coffee', 'about.website', 'about.source']), await call('actions'));
     check('The version comes from package.json', (await text()).includes('Version ' + version));
@@ -356,6 +382,33 @@ try {
     check('Units are inactive while weather is off', await current.locator('[data-action^="choice.units."][aria-disabled="true"]').count() === 2);
     await call('scene', 'home');
     check('Weather off hides the line', await current.locator('#caption .weather-line').count() === 0 && (await state()).look.weather === 'off');
+    await closePage();
+    await page({ weather: { ok: true, value: { temp: 18.4, code: 2, day: true, place: 'Sydney', hi: 23.6, lo: 11.2 } } }); await current.waitForSelector('#caption .weather-line');
+    check('Today\'s high and low follow the condition', /^18°\s*·\s*Partly cloudy\s*·\s*24° \/ 11°$/.test((await line()).trim()), await line());
+    check('The TV is found from its internet address by default', JSON.stringify(await current.evaluate(() => window.__android.places)) === '["address"]');
+    await call('scene', 'settings'); await act('settings.group.weather'); await act('choice.place.zone');
+    await current.waitForFunction(() => window.__android.places.length === 2);
+    check('Choosing Time zone asks the shell for that location', (await current.evaluate(() => window.__android.places[1])) === 'zone' && (await state()).look.place === 'zone');
+    await act('choice.place.city'); await settled('city');
+    check('Choosing City with none set opens the picker and changes nothing yet', (await state()).look.place === 'zone' && (await state()).cityPicker.q === '');
+    await nav('right', 'down'); check('The remote moves over the letters', (await state()).focusAction === 'city.key.i', (await state()).focusAction);
+    await act('city.key.s'); await act('city.key.y'); await act('city.key.d');
+    await current.waitForFunction(() => FoyerQA.state().cityPicker.results.length === 2);
+    check('Letters are searched once they settle, as typed', JSON.stringify(await current.evaluate(() => window.__android.searches)) === '["Syd"]' && (await state()).cityPicker.q === 'Syd');
+    check('Places stay text and a result without a location is dropped', !(await current.evaluate(() => window.__cityXss)) && (await text()).includes('Nova Scotia, Canada') && !(await text()).includes('Nowhere'));
+    await act('city.key.s');
+    check('Results for the earlier letters go while the new ones are fetched', (await state()).cityPicker.results.length === 0 && (await state()).cityPicker.loading);
+    await nav('right', 'right', 'right');
+    check('Right has nowhere to go until results arrive', (await state()).cityPicker.zone === 'keys');
+    await current.waitForFunction(() => FoyerQA.state().cityPicker.results.length === 2); await nav('left', 'right', 'right');
+    check('Right from the last letter column reaches the results', (await state()).cityPicker.zone === 'results' && (await state()).focusAction === 'city.result.0');
+    await nav('ok'); await settled('appearance');
+    await current.waitForFunction(() => window.__android.places.length === 3);
+    check('OK saves the city and asks for its weather to two decimals', (await state()).look.place === 'city' && (await state()).committed.city.name === 'Sydney' && JSON.stringify(await current.evaluate(() => window.__android.places[2])) === '[-33.87,151.21]');
+    await current.waitForFunction(() => /the city you chose/.test(document.getElementById('appearance').innerText));
+    check('Weather names the chosen city', /Sydney, New South Wales/.test(await text()) && /Near Sydney, the city you chose/.test(await text()));
+    await current.reload(); await current.waitForFunction(() => window.FoyerQA && FoyerQA.ready && FoyerQA.ready()); await current.waitForSelector('#caption .weather-line');
+    check('The city is kept after a restart', (await state()).look.place === 'city' && JSON.stringify(await current.evaluate(() => window.__android.places)) === '[[-33.87,151.21]]');
     await closePage();
     await page({ weather: { ok: false, error: 'No connection for QA' } });
     await current.waitForFunction(() => FoyerQA.state().weatherState.error);

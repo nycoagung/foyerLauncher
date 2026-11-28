@@ -2,6 +2,15 @@
 
 ---
 
+## Version 1.1.1
+
+- **Clearer when you hold an app.** Hold OK on a Home app and the buttons you can press appear right beside it: arrows to move, OK to place, an arrow to remove, Back to cancel.
+- **Home always opens FoyerLauncher** (Android TV), however long you hold it. Your TV's own home screen is still one step away: press Back on Home, or open Settings.
+- **Simpler Apps on Home.** A minus removes an app and a plus adds one; the line at the top tells you what OK will do.
+- If apps won't move, it's because Recently used order arranges them for you. FoyerLauncher now says so, and where to change it.
+
+---
+
 ## Version 1.1.0
 
 - **Move apps right on Home.** Hold OK on an app to pick it up, then move it along the row and press OK to place it, or take it off Home. Back puts it back. A quick press of OK still opens the app.
@@ -26,7 +35,7 @@
 ## Version 1.0.0
 
 - **Meet FoyerLauncher.** A calm home screen for your TV: the apps you choose over a beautiful photograph, with the time. No ads, no recommendations, no clutter.
-- **Now on Android TV and Google TV**, whichever company made your TV. Press Home for FoyerLauncher; hold Home for your TV's usual home screen. Nothing on your TV is switched off, and one command puts everything back.
+- **Now on Android TV and Google TV**, whichever company made your TV. Press Home for FoyerLauncher; your TV's usual home screen stays a step away. Nothing on your TV is switched off, and one command puts everything back.
 - **Ready the moment you open it.** On Android TV, Home starts with the apps you already have, like Live TV, YouTube, Netflix or Kodi.
 - **Weather under the clock** (Android TV), in °C or °F. Turn it off in Settings → Weather if you'd rather not.
 - **Switch inputs** like HDMI straight from Home (Android TV).

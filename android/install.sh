@@ -16,6 +16,7 @@ cd "$(dirname "$0")"
 
 PKG=io.github.nycoagung.foyerlauncher
 SERVICE=$PKG/$PKG.HomeKeyService
+LABEL='FoyerLauncher Home button'   # android/res/values/strings.xml, service_name
 APK=out/foyerlauncher.apk
 
 resolve_tv
@@ -71,13 +72,13 @@ write_restore
 
 # The system binds the service a moment later.
 for i in 1 2 3 4 5 6 7 8 9 10; do
-  # Read the whole report first (grep -q closing the pipe early would fail it), and ignore the lines that
-  # name the service whether or not the TV started it: the setting written above, and services still
-  # starting or that failed.
-  bound=$(tv dumpsys accessibility | grep -viE '(enabled|binding|crashed) services' || true)
-  if [[ "$bound" == *"$PKG"* ]]; then
+  # Only the report's list of bound services says the TV started the service: "Bound services:{...}", or
+  # plain "services:{...}" before Android 11. It names a service by its label; other lines ("Enabled
+  # services", app lists) name the package whether or not it is running.
+  bound=$(tv dumpsys accessibility | awk '/^[[:space:]]*(Bound )?services:\{/ { on = 1 } on { print } on && /\}\]?[[:space:]]*$/ { exit }' || true)
+  if [[ "$bound" == *"$LABEL"* || "$bound" == *"$PKG"* ]]; then
     echo "  ok Home button service is on"
-    echo "Done. Press Home on the remote to open FoyerLauncher. Hold Home to open the TV's own home screen."
+    echo "Done. Press Home on the remote to open FoyerLauncher. The TV's own home screen is in FoyerLauncher: Back on Home, or Settings."
     echo "To undo everything, run the restore script above."
     exit 0
   fi

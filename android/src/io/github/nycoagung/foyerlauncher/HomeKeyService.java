@@ -10,8 +10,6 @@ import android.content.IntentFilter;
 import android.content.pm.ActivityInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
-import android.os.Handler;
-import android.os.Looper;
 import android.os.SystemClock;
 import android.view.KeyEvent;
 import android.view.accessibility.AccessibilityEvent;
@@ -21,21 +19,18 @@ import java.util.ArrayDeque;
  * Sends the Home button to FoyerLauncher without disabling anything. The TV's own home screen (Google
  * TV, Android TV or the manufacturer's) keeps the Home role; if this service stops, Home simply opens it again.
  *
- * Short press: FoyerLauncher. Hold: the TV's own home screen. When that home screen appears by itself
+ * Home always opens FoyerLauncher, however long it is held; the TV's own home screen is reached from
+ * FoyerLauncher (Back on Home, or Settings). When that home screen appears by itself
  * (power-on, an app going "home"), FoyerLauncher is brought forward, at most 3 times in 30 seconds.
  */
 public final class HomeKeyService extends AccessibilityService {
     static final String GOOGLE_TV_HOME = "com.google.android.apps.tv.launcherx";
-    private static final long HOLD_MS = 600, REDIRECT_WINDOW_MS = 30000;
+    private static final long REDIRECT_WINDOW_MS = 30000;
     private static final int REDIRECT_LIMIT = 3;
 
-    // Set when the person chose the TV's own home; cleared when FoyerLauncher shows or the screen turns off.
+    // Set when the person chose the TV's own home from FoyerLauncher; cleared when FoyerLauncher shows or the screen turns off.
     private static volatile boolean systemHomeAllowed;
     private final ArrayDeque<Long> redirects = new ArrayDeque<>();
-    // A timer, not key repeats: this filter sees keys before Android synthesises repeats.
-    private final Handler handler = new Handler(Looper.getMainLooper());
-    private final Runnable hold = () -> { held = true; openSystemHome(); };
-    private boolean down, held;
 
     private final BroadcastReceiver screenOff = new BroadcastReceiver() {
         @Override public void onReceive(Context context, Intent intent) {
@@ -99,14 +94,8 @@ public final class HomeKeyService extends AccessibilityService {
 
     @Override protected boolean onKeyEvent(KeyEvent e) {
         if (e.getKeyCode() != KeyEvent.KEYCODE_HOME) return false;
-        if (e.getAction() == KeyEvent.ACTION_DOWN && !down) {
-            down = true; held = false;
-            handler.postDelayed(hold, HOLD_MS);
-        } else if (e.getAction() == KeyEvent.ACTION_UP) {
-            down = false;
-            handler.removeCallbacks(hold);
-            if (!held && !e.isCanceled()) openFoyer();
-        }
+        // On release, so one press opens FoyerLauncher once however long the button was held.
+        if (e.getAction() == KeyEvent.ACTION_UP && !e.isCanceled()) openFoyer();
         return true;
     }
 

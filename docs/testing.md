@@ -36,6 +36,6 @@ Run these only under a task that includes TV testing. Announce any installation 
 4. Check saved appearance/app order/wallpaper after relaunch. Check timed rotation pauses while a panel is open or the app is hidden.
 5. Test normal power-on after a streaming app and the usual Art Mode routine only when that work is included. Preserve the native Home recovery baseline and restore it before any uninstall/identity change.
 
-Steps 3 and 5 are Samsung-specific. On Android TV, instead check that Home returns to FoyerLauncher once `android/install.sh` has turned on the Home button service, that holding Home opens the TV's own home screen, the Settings → Google TV destinations, and that `android/restore.sh` gives Home back. Check weather and Google ambient photos when that work is included.
+Steps 3 and 5 are Samsung-specific. On Android TV, instead check that Home returns to FoyerLauncher once `android/install.sh` has turned on the Home button service, that Home does so however long it is held, that Back on Home and Settings → Google TV open the TV's own home screen, and that `android/restore.sh` gives Home back. Check weather and Google ambient photos when that work is included.
 
 Pending results for the reference Samsung TV are listed in `tv-status.md`. Browser CPU throttling is a development comparison, not a TV performance measurement.

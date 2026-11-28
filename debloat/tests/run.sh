@@ -100,6 +100,13 @@ tv sony5 "$SONY" com.sony.dtv.sonyselect:0
 (cd "$WORK/repo" && FAKE_NO_A11Y=1 android/install.sh) > "$WORK/out" 2>&1
 check "a slow Home service still gets a restore script" "says 'did not start yet' && grep -q \"LAUNCHER='io.github.nycoagung.foyerlauncher'\" \"\$(mytv)restore-my-tv.sh\""
 
+# Android 10 and older list bound services under plain "services:".
+tv sony6 "$SONY" com.sony.dtv.sonyselect:0
+(cd "$WORK/repo" && FAKE_OLD_A11Y=1 android/install.sh) > "$WORK/out" 2>&1
+check "an older Android's report of a running service is recognised" "says 'Home button service is on'"
+(cd "$WORK/repo" && FAKE_OLD_A11Y=1 FAKE_NO_A11Y=1 android/install.sh) > "$WORK/out" 2>&1
+check "and its report without the service is not" "says 'did not start yet'"
+
 # A TV without a real serial number is told apart by its Android ID.
 tv noserial "ro.product.brand=Sony ro.product.manufacturer=Sony ro.product.model=BRAVIA+Test ro.serialno=0123456789ABCDEF" com.sony.dtv.sonyselect:0
 echo "android_id=abc123" > "$FAKE_TV/settings"

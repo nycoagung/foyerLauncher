@@ -79,7 +79,7 @@ On **Samsung Tizen TVs** it runs as a signed Tizen web app, as it did in [CleanF
 - **Home always opens FoyerLauncher** on Android TV, however long it is held. The TV's own home screen is reached from FoyerLauncher: Back on Home, or Settings.
 - **Apps on Home uses icons:** a minus to remove and a plus to add, with the line under the title saying what OK will do.
 - **Install check fixed:** "Home button service is on" now means the TV really started the service.
-- 1.1.0's Home features were confirmed with the remote on a Sony Android TV (Android 12). They have not yet been tried on a Samsung TV.
+- Confirmed with the remote on a Sony Android TV (Android 12), along with 1.1.0's Home features. Not yet tried on a Samsung TV, or on Android 10 and older.
 
 ## What's New in 1.1.0
 

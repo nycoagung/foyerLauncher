@@ -6,7 +6,7 @@ All notable changes to this app will be documented in this file.
 
 ## [1.1.1] - 2026-11-28
 
-Follow-ups from the first run of 1.1.0 on a TV (a Sony BRAVIA, Android 12), where hold OK, moving and removing apps, the Clock settings, the weather city and inputs on Home were confirmed with the remote. Not yet tried on a Samsung TV.
+Follow-ups from the first run of 1.1.0 on a TV (a Sony BRAVIA, Android 12), where hold OK, moving and removing apps, the Clock settings, the weather city and inputs on Home were confirmed with the remote. After release, 1.1.1 was confirmed on the same TV: Home on a short press and a long hold, the key bar in Dock and List, the Recently used note, the Apps on Home icons and About. Not yet tried on a Samsung TV, or on Android 10 and older.
 
 ### Changed
 - **Home always opens FoyerLauncher.** Holding Home no longer opens the TV's own home screen, which is reached from FoyerLauncher instead: Back on Home, or Settings → Google TV / Android TV.
@@ -31,7 +31,7 @@ Follow-ups from the first run of 1.1.0 on a TV (a Sony BRAVIA, Android 12), wher
 ### Fixed
 - **A setup interrupted part-way can still be undone.** `debloat/debloat.sh` rewrites the TV's `restore-my-tv.sh` as each app is recorded, not only at the end, so a connection lost mid-run no longer leaves hidden apps without a restore script. New fake-TV test.
 - **`android/install.sh` no longer reports the Home button service as on when the TV never started it.** The check ignored that Android's accessibility report repeats the setting just written; it now reads the whole report and skips that line. The fake TV prints that line too.
-- None of the new Home features (hold OK, idle dimming, the city grid) has been confirmed on a TV remote yet.
+- None of the new Home features (hold OK, idle dimming, the city grid) had been confirmed on a TV remote at release. Hold OK and the city grid were confirmed afterwards on a Sony Android 12 TV; see 1.1.1.
 - **Android app:** a missing WebView (while Play updates it) hands over to the TV's home instead of crashing, as intended; Home pressed while FoyerLauncher is showing returns to its main screen on Android 8 and 9 too; a Google ambient photo that fails to render no longer leaves partial files in the cache. Not yet confirmed on a TV.
 - A TV's generated restore script printed a line of code at the end of `--help`.
 - The Inputs sheet wraps onto further rows when a TV reports more inputs than fit across the screen.

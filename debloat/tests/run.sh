@@ -169,6 +169,16 @@ check "--brand uses that list" "[ \"\$(state com.tcl.esticker)\" = 3 ]"
 run debloat/debloat.sh --brand nosuchbrand
 check "an unknown --brand is refused" "says \"No list for brand 'nosuchbrand'\""
 
+# A connection lost part-way: whatever was already hidden is in the restore script.
+tv dropped "$SONY" com.sony.dtv.sonyselect:0 tv.samba.ssm:1 com.google.android.feedback:0 com.sony.dtv.smarthelp:0
+last=$(cd "$WORK/repo" && debloat/debloat.sh --dry-run | awk '/would hide/ { p = $4 } END { print p }')
+FAKE_DROP_PKG=$last run debloat/debloat.sh
+hidden=$(awk '$2 == 3 { print $1 }' "$FAKE_TV/packages")
+check "a lost connection stops the run" "[ -n \"\$last\" ] && [ -n \"\$hidden\" ] && [ \"\$(state \$last)\" != 3 ] && ! says 'Done:'"
+check "apps hidden before the connection dropped are in the restore script" "[ -x \"\$(mytv)restore-my-tv.sh\" ] && for p in \$hidden; do grep -q \"^\$p \\|'\$p \" \"\$(mytv)restore-my-tv.sh\" || exit 1; done"
+run "$(mytv)restore-my-tv.sh" --help
+check "the restore script's --help is only its description" "says 'restore-my-tv.sh --dry-run' && ! says 'pipefail'"
+
 # No address at all.
 ( unset TV_SERIAL TV_IP; cd "$WORK/repo" && debloat/debloat.sh ) > "$WORK/out" 2>&1
 check "without TV_IP the scripts ask for it" "says 'Set TV_IP'"

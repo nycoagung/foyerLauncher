@@ -128,7 +128,9 @@ while read -r verdict group pkg desc; do
   if [ "$before" = 4 ]; then echo "  =  $pkg is disabled until used, left as it is"; skipped=$((skipped + 1)); continue; fi
   if [ $dry_run = 1 ]; then echo "  ?  would hide $pkg ($desc)"; continue; fi
   # The first time only, keep the app's own enabled state so the restore puts back exactly that.
-  recorded "$pkg" || echo "$pkg $before" >> "$BEFORE"
+  # The restore script is rewritten with each new record: if the connection drops part-way, what is
+  # already hidden can still be put back.
+  recorded "$pkg" || { echo "$pkg $before" >> "$BEFORE"; write_restore < /dev/null > /dev/null; }
   result=$(tv pm disable-user --user 0 "$pkg" 2>&1) || true
   if [[ "$result" == *disabled-user* ]]; then
     echo "  ok $pkg ($desc)"; hidden=$((hidden + 1))

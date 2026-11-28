@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { openPreview, root } from './browser.mjs';
 const svgs = dir => existsSync(root + dir) ? readdirSync(root + dir).filter(n => n.endsWith('.svg')).map(n => n.slice(0, -4)) : [];
 // Published marks, then your own TV's marks from scripts/marks-from-tv.mjs (ignored by Git) as local/<id>.
@@ -53,5 +53,5 @@ try {
       + 'window.FoyerLocalMarks = ' + JSON.stringify(apps) + ';\n'
       + '(function (m) { var k; for (k in m) window.FoyerIconMetrics[k] = m[k]; }(' + JSON.stringify(own) + '));\n');
     console.log('Measured ' + local.length + ' of your own marks. Output: app/assets/icons/local/marks.js');
-  }
+  } else rmSync(root + 'app/assets/icons/local/marks.js', { force: true }); // No marks left: none may stay listed.
 } finally { await preview.close(); }

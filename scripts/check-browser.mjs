@@ -188,7 +188,24 @@ const wallpaperListGeometry = () => current.evaluate(() => {
   });
   return { fullyVisible, partlyVisible, clippedParts, focus: FoyerQA.state().focusAction, bounds: { x: bounds.x, y: bounds.y, width: bounds.width, height: bounds.height }, top: FoyerQA.state().wallpaperPicker.top };
 });
+// While an app is held: what the key bar or the app-focus name overlaps on Home (nothing, when laid out well).
+const clearOfHome = () => current.evaluate(() => {
+  const box = e => e.getBoundingClientRect(), hit = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
+  const shown = e => e && e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden' && +getComputedStyle(e).opacity > 0;
+  const bar = document.getElementById('liftBar'), name = document.getElementById('appFocusName'), stage = box(document.getElementById('stage'));
+  const others = [...document.querySelectorAll('#caption > *, #utils .u, #phRows .ph-row .ph-name, #phRows .ph-row .mark, #phScene > .ph-plate.is-current, #track .tile, .ph-row.is-lifted .ph-move, .tile.is-lifted .nudge')].filter(shown);
+  const out = [];
+  for (const [label, el] of [['bar', bar], ['name', name]]) {
+    if (!shown(el) || !el.className.includes('is-on')) continue;
+    const r = box(el);
+    if (r.left < stage.left || r.right > stage.right || r.top < stage.top || r.bottom > stage.bottom) out.push(label + ' leaves the stage');
+    for (const o of others) if (hit(r, box(o)) && !(label === 'name' && o.matches('.ph-plate'))) out.push(label + ' over ' + (o.className || o.tagName));
+    if (label === 'bar' && shown(name) && name.className.includes('is-on') && hit(r, box(name))) out.push('bar over name');
+  }
+  return out;
+});
 async function editor() { await scene('settings'); await act('settings.editor'); await current.waitForFunction(() => document.querySelector('[data-action^="editor.move."]')); await current.waitForFunction(() => !FoyerQA.state().catalog.loading); }
+const remove1 = id => remove(id);
 async function remove(id) { await act('editor.move.' + id); await nav('back', 'right', 'ok'); }
 async function library() { await scene('home'); await act('util.apps'); await current.waitForFunction(() => !FoyerQA.state().catalog.loading); }
 async function noLiveFilters() {
@@ -919,6 +936,22 @@ try {
     check('A city without the adapter or a location is dropped with its choice', s.look.place === 'address' && s.committed.city === null && !(await current.evaluate(() => window.__cityXss)));
     check('Only real last-opened times are kept', same(s.committed.used, { youtube: 5 }) && s.shownHome[0] === 'youtube', s.committed.used);
   });
+  await run('Apps on Home uses icons and says what OK will do', async () => {
+    await page(); await editor(); await nav('right');
+    const remove = await current.evaluate(() => { const b = document.querySelector('.er-rm.is-focus'); return { icon: !!b.querySelector('svg'), text: b.textContent.trim(), label: b.getAttribute('aria-label'), width: b.getBoundingClientRect().width / (document.getElementById('stage').getBoundingClientRect().width / 1920) }; });
+    check('Remove is an icon button with a spoken name', remove.icon && remove.text === '' && remove.label === 'Remove Netflix from Home' && Math.round(remove.width) === 72, remove);
+    check('The line under the title says what removing does', (await current.locator('.s-sub').innerText()).trim() === 'Remove Netflix from Home. It stays installed.');
+    await nav('ok');
+    check('What OK did is said until the next move', /Netflix is in Recently removed/.test(await current.locator('.s-sub').innerText()));
+    await nav('down', 'up');
+    const add = await current.evaluate(() => ({ rows: document.querySelectorAll('.eo').length, plus: document.querySelectorAll('.eo .verb svg').length, label: document.querySelector('.eo.is-focus').getAttribute('aria-label'), filled: getComputedStyle(document.querySelector('.eo.is-focus .verb')).backgroundColor !== getComputedStyle(document.querySelector('.eo:not(.is-focus) .verb')).backgroundColor }));
+    check('Every app not on Home shows a plus, filled on the focused one', add.rows > 1 && add.plus === add.rows && add.filled && add.label === 'Add Netflix to Home', add);
+    check('The line under the title says what adding does', (await current.locator('.s-sub').innerText()).trim() === 'Add Netflix to Home.');
+    await nav('ok'); const ids = (await state()).dock;
+    for (const id of ids.slice(1)) await remove1(id);
+    await act('editor.move.' + ids[0]); await nav('back', 'right');
+    check('The last app says it must stay', (await current.locator('.s-sub .warn').innerText()).trim() === 'Home needs one app' && (await current.locator('.er-rm.is-focus').getAttribute('aria-label')) === 'Home needs one app');
+  });
   await run('Recently used order', async () => {
     await page(); const arranged = (await state()).dock;
     await group('layout'); await act('choice.order.recent'); await scene('home');
@@ -937,7 +970,10 @@ try {
     check('A short OK still opens the app', (await current.evaluate(() => __tv.calls[0].id)) === 'org.tizen.netflix-app' && !(await state()).lift);
     await current.waitForFunction(() => !document.querySelector('.is-press'));
     await current.keyboard.down('Enter'); await current.waitForFunction(() => FoyerQA.state().lift);
-    check('Holding OK picks the app up without opening it', (await state()).lift.id === 'netflix' && (await current.evaluate(() => __tv.calls.length)) === 1 && await current.locator('#track .tile.is-lifted').count() === 1 && /Left\/Right move/.test(await current.locator('#caption .lift-hint').innerText()));
+    check('Holding OK picks the app up without opening it', (await state()).lift.id === 'netflix' && (await current.evaluate(() => __tv.calls.length)) === 1 && await current.locator('#track .tile.is-lifted').count() === 1 && /Move\s*OK\s*Place\s*Remove\s*Back\s*Cancel/.test(await current.locator('#liftBar.is-on').innerText()) && await current.locator('#liftBar .remote-key svg').count() === 3);
+    await current.waitForTimeout(300);
+    const bar = await current.evaluate(() => { const b = document.getElementById('liftBar').getBoundingClientRect(), d = document.getElementById('dock').getBoundingClientRect(), s = document.getElementById('stage').getBoundingClientRect(), n = [...document.querySelectorAll('#track .tile.is-lifted .nudge')].map(e => getComputedStyle(e).opacity); return { above: b.bottom <= d.top, inside: b.left >= s.left && b.right <= s.right, centred: Math.abs((b.left + b.right) / 2 - (s.left + s.right) / 2) < 2, nudges: n }; });
+    check('The keys sit centred above the dock and the held tile shows which way it can go', bar.above && bar.inside && bar.centred && bar.nudges.join() === '1,1', bar);
     await current.keyboard.up('Enter'); await current.keyboard.press('ArrowRight');
     check('Moving does not save until placed', same((await stored()).dock, start) && (await state()).lift.order[2] === 'netflix');
     await current.keyboard.press('Enter');
@@ -947,7 +983,7 @@ try {
     check('Back puts a lifted app back', !(await state()).lift && same((await stored()).dock, moved) && (await call('where')).view === 'home');
     await call('hold'); await current.keyboard.press('ArrowRight'); await current.evaluate(() => { __failWrites = true; });
     await current.keyboard.press('Enter');
-    check('A failed save keeps the app lifted and says so', (await state()).lift && /Couldn’t save/.test(await current.locator('#caption .lift-hint').innerText()) && same((await stored()).dock, moved));
+    check('A failed save keeps the app lifted and says so', (await state()).lift && /Couldn’t save\.\s*OK\s*Try again\s*Back\s*Cancel/.test(await current.locator('#liftBar').innerText()) && same((await stored()).dock, moved));
     await current.keyboard.press('Escape'); await current.evaluate(() => { __failWrites = false; });
     check('Back after a failed save leaves no error on Home', !(await state()).lift && (await state()).error === null && same((await state()).dock, moved) && await current.locator('#focusStatus.is-on').count() === 0);
     await current.evaluate(() => __setHidden(true)); await call('hold'); await current.evaluate(() => { __setHidden(true); __setHidden(false); });
@@ -955,13 +991,24 @@ try {
     await call('hold'); await current.keyboard.press('ArrowUp');
     check('Up takes the lifted app off Home into Recently removed', !(await stored()).dock.includes('netflix') && (await stored()).recent[0] === 'netflix' && (await call('where')).focusCount === 1);
     await look({ layout: 'list' }); await call('hold');
+    check('List lifts the row and says how to move it', await current.locator('#phRows .ph-row.is-lifted').count() === 1 && /Move\s*OK\s*Place\s*Remove\s*Back\s*Cancel/.test(await current.locator('#liftBar.is-on').innerText()));
+    check('In List the keys sit on the right, clear of everything else on Home', (await clearOfHome()).length === 0, await clearOfHome());
+    await look({ apps: 'icons', date: 'on' }); await current.waitForTimeout(300);
+    check('Icons-only List keeps the held app\'s name clear of its arrows and the keys', (await clearOfHome()).length === 0 && await current.locator('#appFocusName.is-on').count() === 1, await clearOfHome());
+    await current.keyboard.press('Escape'); await nav('down', 'down', 'down', 'down', 'down', 'down', 'down'); await call('hold'); await current.waitForTimeout(300);
+    check('Holding the last app keeps the keys clear of the Home controls', (await clearOfHome()).length === 0, await clearOfHome());
+    await call('scene', 'settings');
+    check('The keys go when a panel opens over a held app', await current.locator('#liftBar.is-on').count() === 0);
+    await call('scene', 'home'); await look({ apps: 'both', date: 'off' }); await call('hold');
     const held = (await state()).lift.id;
-    check('List lifts the row and says how to move it', await current.locator('#phRows .ph-row.is-lifted').count() === 1 && /Up\/Down move/.test(await current.locator('#caption .lift-hint').innerText()));
     await current.keyboard.press('ArrowRight');
     check('Right removes in List', !(await stored()).dock.includes(held));
     await look({ order: 'recent' }); await call('hold'); const fixed = (await state()).dock;
+    check('Recently used offers Remove and Cancel, and says how to move apps', /^\s*To move apps, choose As arranged in Settings → Layout\s*Remove\s*Back\s*Cancel\s*$/.test(await current.locator('#liftBar').innerText()), await current.locator('#liftBar').innerText());
+    const fits = await current.evaluate(() => { const b = document.getElementById('liftBar').getBoundingClientRect(), s = document.getElementById('stage').getBoundingClientRect(); return b.left >= s.left && b.right <= s.right && b.bottom <= s.bottom; });
+    check('The longer bar still fits the screen, clear of the names', fits && (await clearOfHome()).length === 0, await clearOfHome());
     await current.keyboard.press('ArrowDown'); await current.keyboard.press('Enter');
-    check('Recently used order cannot be rearranged by hand', same((await stored()).dock, fixed) && !(await state()).lift);
+    check('Recently used order cannot be rearranged by hand', same((await stored()).dock, fixed) && !(await state()).lift && await current.locator('#liftBar.is-on').count() === 0);
   });
   await run('Rotation pauses and warm return', async () => {
     await page({ minuteMs: 120 });

@@ -24,7 +24,7 @@ Keep material rendering in the development tools. See [asset generation](assets.
 
 ## Android TV / Google TV
 
-`android/` is a small Android app: a WebView shell for the UI plus an accessibility service that sends the Home button to FoyerLauncher. It is not a Home activity and nothing on the TV is disabled; the TV's own home screen keeps the Home role, and holding Home opens it. Weather and Google ambient photos are fetched by the shell only; see [interaction behaviour](interaction-behaviour.md).
+`android/` is a small Android app: a WebView shell for the UI plus an accessibility service that sends the Home button to FoyerLauncher. It is not a Home activity and nothing on the TV is disabled; the TV's own home screen keeps the Home role, and is opened from FoyerLauncher (Back on Home, or Settings). Weather and Google ambient photos are fetched by the shell only; see [interaction behaviour](interaction-behaviour.md).
 
 - `android/build.sh` builds `android/out/foyerlauncher.apk` from the public export, without Gradle. It needs the Android SDK (platform 34, build-tools 35.0.0) and JDK 17+; `DEBUG=1` makes a debuggable build. The first build makes a signing key in ignored `android/.local/`; keep it, or updates are refused until the old app is uninstalled.
 - `TV_IP=<TV_IP> android/install.sh` installs over adb (network debugging, port 5555; or `TV_SERIAL`), saves the TV's accessibility settings to `android/.local/` and turns on the Home button service. `--app-only` installs without the Home button.

@@ -72,6 +72,7 @@
     undo: '<path d="M9 6 5 10l4 4"/><path d="M5 10h9.5a4.5 4.5 0 0 1 0 9H11"/>',
     check: '<path d="m5.5 12.5 4 4 9-9"/>',
     plus: '<path d="M12 5v14M5 12h14"/>',
+    minus: '<path d="M5 12h14"/>',
     left: '<path d="m14.5 5-7 7 7 7"/>',
     right: '<path d="m9.5 5 7 7-7 7"/>',
     up: '<path d="m5 15.5 7-7 7 7"/>',
@@ -681,11 +682,39 @@
     }
     if (!t.lift) ensureSel();
   }
-  function liftHint(t) {
-    var list = S.c.layout === 'list', L = t.lift;
-    if (S.err) return 'Couldn’t save. OK tries again, Back cancels.';
-    if (S.note === LAST) return LAST + '. Back cancels.';
-    return (L.fixed ? '' : (list ? 'Up/Down move · ' : 'Left/Right move · ') + 'OK places · ') + (list ? 'Right' : 'Up') + ' removes · Back cancels';
+  /* What each button does while an app is held, drawn as remote keys: a line of keys, with a line above
+     it when something needs saying. */
+  function liftBarHtml(t) {
+    var list = S.c.layout === 'list', L = t.lift, note = '', keys = '';
+    function key(inner, label) { return '<span class="lift-key"><span class="remote-key">' + inner + '</span><span>' + label + '</span></span>'; }
+    if (S.err) { note = 'Couldn’t save.'; keys = key('OK', 'Try again'); }
+    else if (S.note === LAST) note = LAST;
+    else {
+      // In Recently used order say why Move is missing, and where to change it.
+      if (L.fixed) note = 'To move apps, choose As arranged in Settings → Layout';
+      else keys = key(list ? icon('up') + icon('down') : icon('left') + icon('right'), 'Move') + key('OK', 'Place');
+      keys += key(icon(list ? 'right' : 'up'), 'Remove');
+    }
+    return (note ? '<span class="lift-note">' + note + '</span>' : '') + '<span class="lift-keys">' + keys + key('Back', 'Cancel') + '</span>';
+  }
+  /* Dock: centred above the dock. List: on the right, under the clock; or just above the Home controls, or
+     between the two, when an app name on those rows reaches that far. rows: each visible row's top and right edge. */
+  function renderLiftBar(hs, dockTop, rows) {
+    var w, h, x, y, sr, scale, spots, i;
+    if (!hs.lift) { liftBar.className = 'lift-bar'; return; }
+    setHTML(liftBar, liftBarHtml(top()));
+    liftBar.className = 'lift-bar is-on';
+    w = liftBar.offsetWidth; h = liftBar.offsetHeight;
+    if (dockTop !== null) { x = 960 - w / 2; y = dockTop - 24 - h; }
+    else {
+      sr = sceneEl.getBoundingClientRect(); scale = sr.width / 1920 || 1;
+      x = 1780 - w;
+      spots = [(caption.getBoundingClientRect().bottom - sr.top) / scale + 20, (utilsEl.getBoundingClientRect().top - sr.top) / scale - 24 - h];
+      spots.push((spots[0] + spots[1]) / 2);
+      y = spots[0];
+      for (i = 0; i < spots.length; i++) if (!rows.some(function (r) { return r.right + 24 > x && r.top < spots[i] + h && r.top + 134 > spots[i]; })) { y = spots[i]; break; }
+    }
+    liftBar.style.transform = 'translate3d(' + Math.round(x) + 'px,' + Math.round(y) + 'px,0)';
   }
   function listHomeKey(t, k, i, U) {
     var f = t.f, h = homeList();
@@ -876,6 +905,7 @@
     },
     key: function (t, k) {
       var f = t.f, H = t.lifted ? t.lifted.order : S.c.home, O = otherList(), nh = H.length, no = O.length, d, tmp;
+      if (k !== 'ok') begin(); // What the last OK did is said until the next move.
       if (t.lifted) {
         d = k === 'up' ? -1 : k === 'down' ? 1 : 0;
         if (d && f.i + d >= 0 && f.i + d < nh) { tmp = H[f.i + d]; H[f.i + d] = H[f.i]; H[f.i] = tmp; f.i += d; S.err = null; }
@@ -1228,7 +1258,7 @@
   /* ---------- Rendering ---------- */
   var $ = function (id) { return document.getElementById(id); };
   var stage = $('stage'), homeEl = $('home'), caption = $('caption'), utilsEl = $('utils');
-  var utilFocusLabel = $('utilFocusLabel'), utilFocusKey = '', appFocusName = $('appFocusName');
+  var utilFocusLabel = $('utilFocusLabel'), utilFocusKey = '', appFocusName = $('appFocusName'), liftBar = $('liftBar');
   var dock = $('dock'), shelf = $('shelf'), track = $('track'), plate = $('plate'), matScrim = $('matScrim'), dockEmpty = $('dockEmpty');
   var cueL = $('cueL'), cueR = $('cueR');
   var focusStatus = $('focusStatus'), sceneEl = $('scene'), appearanceEl = $('appearance'), appearanceRows = $('appearanceRows'), appearanceDesc = $('appearanceDesc');
@@ -1278,6 +1308,7 @@
     if (dockClockInk) stage.style.setProperty('--dock-clock-ink', shown.dockClockInk);
     else stage.style.removeProperty('--dock-clock-ink');
     applyHomeFont();
+    if (!t.lift) liftBar.className = 'lift-bar';
     if (!sheet) renderHome(t);
     renderSheet(t, sheet);
     renderAppearance(t);
@@ -1424,8 +1455,7 @@
     var html = '<span class="clock">' + clockHtml() + '</span>';
     if (S.c.date === 'on') html += '<span class="cap-line date-line">' + dateText() + '</span>';
     html += weatherHtml();
-    if (hs.lift) html += '<span class="cap-line lift-hint">' + esc(liftHint(t)) + '</span>';
-    else if (S.c.apps !== 'icons' && hs.items[hs.i] && (S.c.layout === 'list' ? photoLabel(hs.items[hs.i].id).reduced || photoLabel(hs.items[hs.i].id).ellipsis : hs.zone === 'apps' && reducedDockLabel(hs.items[hs.i].id))) html += '<span class="cap-line full-name">' + esc(app(hs.items[hs.i].id).name) + '</span>';
+    if (!hs.lift && S.c.apps !== 'icons' && hs.items[hs.i] && (S.c.layout === 'list' ? photoLabel(hs.items[hs.i].id).reduced || photoLabel(hs.items[hs.i].id).ellipsis : hs.zone === 'apps' && reducedDockLabel(hs.items[hs.i].id))) html += '<span class="cap-line full-name">' + esc(app(hs.items[hs.i].id).name) + '</span>';
     setHTML(caption, html);
   }
 
@@ -1502,7 +1532,7 @@
     appFocusName.style.width = width + 'px';
     appFocusName.style.fontSize = px(base * k); appFocusName.style.lineHeight = px(lineHeight * k);
     if (S.c.layout === 'list') {
-      x = 280; placement = phFields[photoPlateIndex]._placement;
+      placement = phFields[photoPlateIndex]._placement; x = hs.lift ? placement.x + placement.width + 24 : 280;
       y = placement.y + placement.height / 2 - 24;
     } else {
       x = clamp(dockAnchorCenter - width / 2, 140, 1780 - width); y = 932;
@@ -1602,6 +1632,7 @@
     cueL.className = 'cue' + (!g.broad && !empty && scroll.first > 0 ? ' is-on' : '');
     cueR.className = 'cue' + (!g.broad && !empty && scroll.first + g.vis < n ? ' is-on' : '');
 
+    renderLiftBar(hs, g.y);
     setHTML(dockEmpty, empty ? '<p>No apps on Home</p><button type="button" tabindex="-1" class="btn' + (hs.zone === 'empty' ? ' is-focus' : '') + '" data-z="empty" data-i="0" data-action="home.add-apps">' + icon('plus') + '<span>Add apps</span></button>' : '');
   }
 
@@ -1634,7 +1665,7 @@
     first = clamp(scroll.photo, anchor - 3, anchor - 1);
     first = clamp(first, 0, Math.max(0, n - PH_FULL));
     scroll.photo = first;
-    width = items[anchor] ? listPlateWidth(items[anchor].id) : 360;
+    width = (items[anchor] ? listPlateWidth(items[anchor].id) : 360) + (hs.lift ? 64 : 0); // Room for the held row's arrows.
     phList.style.height = PH_HEIGHT + 'px';
     phRows.style.top = '148px';
     keyed(phRows, items, function (row, it, i) {
@@ -1658,6 +1689,13 @@
     y = PH_TOP + 1 + (anchor - first) * PH_PITCH;
     plateState = !n || hs.zone === null ? '' : hs.lift ? 'on-lift' : S.c.focus === 'glass' && rowFocus ? 'on-focus' : S.c.focus === 'glass' && remembered ? 'on-sel' : '';
     renderPhotoPlate(items[anchor] ? items[anchor].id : '', width, 134, y, plateState);
+    if (hs.lift) renderLiftBar(hs, null, items.map(function (it, i) {
+      // A held icon-only row has its name drawn beside it.
+      var right = 112 + (i === anchor ? width : listPlateWidth(it.id));
+      if (i === anchor && S.c.apps === 'icons') right += 24 + Math.ceil(textWidth(app(it.id).name, 40 * textScale(), 500, -.6, 'primary') + 8);
+      return { top: PH_TOP + 1 + (i - first) * PH_PITCH, right: right };
+    }).filter(function (r) { return r.top > PH_TOP - PH_PITCH && r.top < 1080; }));
+    else renderLiftBar(hs, null);
     phEmpty.className = 'ph-empty' + (n ? '' : ' is-on');
     setHTML(phEmpty, n ? '' : '<p>No apps on Home</p><button type="button" tabindex="-1" class="btn" data-z="empty" data-i="0" data-action="home.add-apps">' + icon('plus') + '<span>Add apps</span></button>');
   }
@@ -1792,12 +1830,15 @@
   /* Keep the retry or membership state on the focused control. The stage-level line
      shares its position without changing the control's identity or key behaviour. */
   function renderFocusStatus(t) {
-    if (isSettingsDetail(t)) { focusStatus.className = 'focus-status'; return; }
+    // A panel of its own, or a held app, whose key bar already says a save failed.
+    if (isSettingsDetail(t) || t.lift) { focusStatus.className = 'focus-status'; return; }
     var root = sheetEl.hidden ? homeEl : sheetEl, active = root.querySelectorAll('.is-focus[data-action]'), target = null, text = S.err ? 'Not saved. OK tries again.' : '', i, r, sr, scale, x, y, w, action, solid, photoRow;
     Array.prototype.forEach.call(stage.querySelectorAll('.has-local-status'), function (el) { el.className = el.className.replace(/\s+has-local-status/g, ''); });
     for (i = 0; i < active.length; i++) if (renderedAction(active[i])) { target = active[i]; break; }
     if (!target || !text) { focusStatus.className = 'focus-status'; return; }
     if (target.parentNode === utilsEl && utilsEl.className.indexOf('is-icons') >= 0) { renderUtilFocusLabel(target); focusStatus.className = 'focus-status'; return; }
+    // The editor's icon buttons are too narrow for a line of text; its header already carries the status.
+    if (/(?:^|\s)er-rm(?:\s|$)/.test(target.className)) { focusStatus.className = 'focus-status'; return; }
     photoRow = S.c.layout === 'list' && target.className.indexOf('ph-row') >= 0;
     target.className += ' has-local-status';
     action = target.getAttribute('data-action');
@@ -1805,7 +1846,7 @@
     x = (r.left - sr.left) / scale; y = (r.top - sr.top) / scale; w = r.width / scale;
     if (photoRow) { x = 112 + parseFloat(phPlates[photoPlateIndex].style.width) + 24; y += (r.height / scale - 28) / 2; w = 400; }
     else y += action.indexOf('home.app.') === 0 ? 171 : 40;
-    solid = /(?:^|\s)(?:u|btn|er-rm|set-row)(?:\s|$)/.test(target.className) && target.parentNode !== utilsEl && target.parentNode.className.indexOf('s-head') < 0;
+    solid = /(?:^|\s)(?:u|btn|set-row)(?:\s|$)/.test(target.className) && target.parentNode !== utilsEl && target.parentNode.className.indexOf('s-head') < 0;
     focusStatus.className = 'focus-status is-on' + (solid ? ' dark-ink' : '') + (photoRow ? ' photo-status' : '');
     focusStatus.textContent = text;
     focusStatus.style.left = clamp(x + 8, 112, 1808 - Math.min(w - 16, 800)) + 'px';
@@ -1865,7 +1906,8 @@
     editor: function (t, el) {
       var f = t.f, H = t.lifted ? t.lifted.order : S.c.home, O = otherGroups(), list = O.recent.concat(O.rest), full = S.c.home.length >= CAP;
       var entries = [], ys = [], y = 0, yf, minTop, maxTop = 0, rowEnd, before = false, afterRows = false, homeOff;
-      var hint = catalog.error ? catalog.error : catalog.loading ? 'Loading installed apps…' : f.zone === 'head' && f.h === 0 ? undoCaption() : f.zone === 'home' && f.part === 'remove' ? (H.length <= 1 ? LAST : app(H[f.i]).name + ' stays installed.') : '';
+      var hint = catalog.error ? catalog.error : catalog.loading ? 'Loading installed apps…' : f.zone === 'head' && f.h === 0 ? undoCaption() : S.note && S.note !== FULL && S.note !== LAST ? S.note : f.zone === 'home' && f.part === 'remove' ? (H.length <= 1 ? LAST : 'Remove ' + app(H[f.i]).name + ' from Home. It stays installed.')
+        : f.zone === 'other' && list[f.j] ? (full ? FULL : 'Add ' + app(list[f.j]).name + ' to Home.') : '';
       setHTML(el.sub, editStatus(hint, t.lifted ? 'Moving ' + app(t.lifted.id).name + '. OK places it, Back puts it back.' : ''));
       setHTML(el.head, headButtons([['undo', 'Undo', S.undo.length ? '' : 'is-idle', 'undo'], ['done', 'Done', '', 'check']], f.zone === 'head' ? f.h : -1, 'editor'));
       el.head.className = 's-head' + (f.zone === 'head' ? ' is-awake' : '');
@@ -1885,7 +1927,8 @@ setHTML(el.lh, 'On Home <span class="s-count">' + S.c.home.length + ' of ' + CAP
         row.querySelector('.er-num').textContent = String(i + 1);
         row.firstChild.className = 'er-name' + (here && (f.part === 'name' || lifted) ? ' is-focus' : '');
         row.lastChild.className = 'er-rm' + (here && f.part === 'remove' && !lifted ? ' is-focus' : '') + (H.length <= 1 ? ' is-limit' : '');
-        row.lastChild.firstChild.textContent = H.length <= 1 ? LAST : 'Remove from Home';
+        setHTML(row.lastChild.firstChild, icon('minus'));
+        row.lastChild.setAttribute('aria-label', H.length <= 1 ? LAST : 'Remove ' + a.name + ' from Home');
         attrs(row.firstChild, 'name', i, 'editor.move.' + it.id);
         attrs(row.lastChild, 'remove', i, 'editor.remove.' + it.id);
       });
@@ -1915,9 +1958,9 @@ setHTML(el.lh, 'On Home <span class="s-count">' + S.c.home.length + ' of ' + CAP
         if (it.sep) { setContent(row, 'sep|' + it.sep, esc(it.sep)); row.className = 'eo-sep'; return; }
         j = list.indexOf(it.id); focus = f.zone === 'other' && j === f.j; a = app(it.id);
         setContent(row, it.id, '<span class="panel-content">' + smallMark(a) + '<span class="eo-text">' + esc(a.name) + '</span><span class="eo-verb"></span></span>');
-        row.querySelector('.eo-verb').innerHTML = focus ? '<span class="verb' + (full ? ' is-off' : '') + '">' + (full ? 'Home is full' : 'Add to Home') + '</span>' : '';
+        setHTML(row.querySelector('.eo-verb'), '<span class="verb' + (full ? ' is-off' : '') + '">' + icon('plus') + '</span>');
         row.className = 'eo' + (focus ? ' is-focus' : '');
-        row.setAttribute('role', 'button');
+        row.setAttribute('role', 'button'); row.setAttribute('aria-label', full ? a.name + '. ' + FULL : 'Add ' + a.name + ' to Home');
         attrs(row, 'other', j, 'editor.add.' + it.id);
       });
       el.other.style.transform = 'translate3d(0,' + (-t.top) + 'px,0)';

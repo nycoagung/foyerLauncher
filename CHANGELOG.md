@@ -4,6 +4,20 @@ All notable changes to this app will be documented in this file.
 
 ---
 
+## [1.1.1] - 2026-11-28
+
+Follow-ups from the first run of 1.1.0 on a TV (a Sony BRAVIA, Android 12), where hold OK, moving and removing apps, the Clock settings, the weather city and inputs on Home were confirmed with the remote. Not yet tried on a Samsung TV.
+
+### Changed
+- **Home always opens FoyerLauncher.** Holding Home no longer opens the TV's own home screen, which is reached from FoyerLauncher instead: Back on Home, or Settings → Google TV / Android TV.
+- **The held app's keys are drawn beside it.** A bar of remote keys (arrows Move, OK Place, arrow Remove, Back Cancel) sits above the Dock, or on the right in List, replacing the line of text under the clock, and the arrows on the app are larger. In Recently used order the bar says how to move apps.
+- **Apps on Home uses icons** for removing (minus) and adding (plus); the line under the title says what OK will do.
+
+### Fixed
+- `android/install.sh` reads the "Bound services" entry of the TV's accessibility report, which names a running service by its label, so "Home button service is on" means the TV started it. Checked against an Android 12 TV's report; the older "services:" heading of Android 10 and earlier is matched too, from the Android source, not from a TV.
+
+---
+
 ## [1.1.0] - 2026-11-28
 
 ### Added

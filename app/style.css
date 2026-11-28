@@ -233,8 +233,10 @@ html,body{width:100%;height:100%;overflow:hidden;background:#000}
 .badge{width:26px;height:26px;flex:none;color:var(--ink)}
 .badge-tick{stroke:var(--knock)}
 .badge.is-off{color:var(--faint)}
-.verb{height:40px;display:inline-flex;align-items:center;color:var(--ink);font-weight:600}
-.verb.is-off{color:var(--warn)}
+.verb{width:48px;height:48px;border-radius:24px;display:inline-flex;align-items:center;justify-content:center;color:var(--faint);transition:background-color 140ms linear,color 140ms linear}
+.verb .ico{width:28px;height:28px;stroke-width:2.2}
+.eo.is-focus .verb{background:var(--solid);color:var(--solid-ink)}
+.eo.is-focus .verb.is-off{background:none;color:var(--warn)}
 
 /* Panel content uses an inner group so Type focus does not move the layout box. */
 .gt .panel-content{position:absolute;inset:0;transform-origin:50% 50%;transition:transform var(--t) var(--ease)}
@@ -279,7 +281,9 @@ html,body{width:100%;height:100%;overflow:hidden;background:#000}
 .er-name.is-focus{background:var(--plate);box-shadow:var(--plate-edge)}
 .er.is-lifted .er-name{background:var(--lift);box-shadow:var(--plate-edge)}
 .er.is-lifted .er-move{opacity:1}
-.er-rm{flex:none;width:304px;border-radius:24px;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:500;letter-spacing:-.3px;color:var(--mute);visibility:hidden;transition:background-color 140ms linear,color 140ms linear}
+.er-rm .ico{width:32px;height:32px;stroke-width:2.2}
+.er-rm>span{display:flex}
+.er-rm{flex:none;width:72px;border-radius:24px;display:flex;align-items:center;justify-content:center;color:var(--mute);visibility:hidden;transition:background-color 140ms linear,color 140ms linear}
 .er.is-active .er-rm{visibility:visible}
 .er-rm.is-focus{background:var(--solid);color:var(--solid-ink)}
 .er-rm.is-limit{color:var(--warn)}
@@ -292,7 +296,6 @@ html,body{width:100%;height:100%;overflow:hidden;background:#000}
 .eo.is-focus{background:var(--plate);box-shadow:var(--plate-edge)}
 .eo-text{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .eo-verb{margin-left:auto;flex:none}
-.eo-verb:empty{display:none}
 .eo-sep{position:absolute;left:28px;top:0;height:56px;line-height:60px;font-size:28px;font-weight:600;color:var(--faint);white-space:nowrap}
 .ed-origin{position:absolute;left:96px;top:0;width:6px;height:40px;border-radius:3px;background:var(--faint);opacity:0}
 .ed-origin.is-on{opacity:1}
@@ -309,7 +312,6 @@ html,body{width:100%;height:100%;overflow:hidden;background:#000}
 .focus-status.dark-ink{color:var(--solid-warn)}
 .focus-status.photo-status{background:none}
 
-.er-rm.has-local-status>span{transform:translateY(-13px);font-size:26px}
 .u.has-local-status .u-label,.btn.has-local-status>span{transform:translateY(-12px);font-size:26px}
 .er-name.has-local-status .er-text,.eo.has-local-status .eo-text,.set-row.has-local-status>span{transform:translateY(-12px)}
 .eo.has-local-status .eo-verb,.gt.has-local-status .state{visibility:hidden}
@@ -604,12 +606,19 @@ html,body{width:100%;height:100%;overflow:hidden;background:#000}
 .tile.is-lifted .mark,.tile.is-lifted .label{opacity:1}
 .tile.is-lifted .mark{transform:translateY(-3px) scale(1.04)}
 .f-type .tile.is-lifted .mark{transform:none}
-.nudge{position:absolute;top:76px;width:32px;height:48px;opacity:0;transition:opacity 120ms linear}
-.nudge .ico{width:32px;height:48px;stroke-width:2}
-.nudge-l{left:8px}
-.nudge-r{right:8px}
-.is-lifted .nudge{opacity:.9}
-.is-lifted.no-l .nudge-l,.is-lifted.no-r .nudge-r{opacity:0}
+.nudge{position:absolute;top:76px;width:44px;height:48px;border-radius:22px;display:flex;align-items:center;justify-content:center;background:rgba(14,12,10,.62);color:#fff;opacity:0;transition:opacity 120ms linear}
+.nudge .ico{width:30px;height:30px;stroke-width:2.4}
+.nudge-l{left:-22px}
+.nudge-r{right:-22px}
+.tile.is-lifted{z-index:2}
+.is-lifted .nudge{opacity:1}
+.is-lifted .nudge-l{animation:nudge-l 1200ms ease-in-out infinite}
+.is-lifted .nudge-r{animation:nudge-r 1200ms ease-in-out infinite}
+@keyframes nudge-l{50%{transform:translate3d(-5px,0,0)}}
+@keyframes nudge-r{50%{transform:translate3d(5px,0,0)}}
+@keyframes nudge-u{50%{transform:translate3d(0,-4px,0)}}
+@keyframes nudge-d{50%{transform:translate3d(0,4px,0)}}
+.is-lifted.no-l .nudge-l,.is-lifted.no-r .nudge-r{opacity:0;animation:none}
 .ph-row.is-lifted .ph-name{text-shadow:0 1px 2px rgba(14,10,6,.22)}
 .f-glass .ph-row.is-lifted .ph-group,.f-type .ph-row.is-lifted .ph-group{opacity:1;transform:none}
 .bg-photo.f-type .ph-row.is-lifted .ph-group{opacity:1}
@@ -619,11 +628,11 @@ html,body{width:100%;height:100%;overflow:hidden;background:#000}
 .ph-plate.on-lift .ph-veil{background:var(--lift)}
 .m-tint .ph-plate.on-lift .ph-veil{background:linear-gradient(180deg,rgba(14,12,10,.52),rgba(14,12,10,.62))}
 .f-type .ph-row.is-lifted .ph-name{text-shadow:0 1px 2px rgba(14,10,6,.22)}
-.ph-move{position:absolute;right:12px;width:28px;height:28px;display:none;color:var(--ph-ink)}
-.ph-move-up{top:36px}
-.ph-move-down{top:70px}
-.ph-move .ico{width:28px;height:28px;stroke-width:1.8}
-.ph-row.is-lifted .ph-move{display:block}
+.ph-move{position:absolute;right:14px;width:44px;height:44px;border-radius:22px;display:none;align-items:center;justify-content:center;background:rgba(14,12,10,.62);color:#fff}
+.ph-move-up{top:20px;animation:nudge-u 1200ms ease-in-out infinite}
+.ph-move-down{top:70px;animation:nudge-d 1200ms ease-in-out infinite}
+.ph-move .ico{width:28px;height:28px;stroke-width:2.4}
+.ph-row.is-lifted .ph-move{display:flex}
 .ph-row.no-up .ph-move-up,.ph-row.no-down .ph-move-down{display:none}
 .m-none .ph-plate.on-lift{background:var(--lift)}
 .f-type .tile.is-lifted .tile-content{opacity:1;transform:none}
@@ -631,7 +640,6 @@ html,body{width:100%;height:100%;overflow:hidden;background:#000}
 .dock .nudge{top:var(--nudge-top)}
 .stage.pa-dark .ph-plate.on-lift .ph-veil{background:rgba(6,9,12,.56)}
 .stage.pa-light .ph-plate.on-lift .ph-veil{background:rgba(250,248,243,.78)}
-.lift-hint{color:inherit}
 .is-lifting .quiet-utils{opacity:.35}
 .input-mark{display:flex;align-items:center;justify-content:center}
 .input-mark .ico{flex:none;stroke-width:1.5}
@@ -679,3 +687,15 @@ html,body{width:100%;height:100%;overflow:hidden;background:#000}
 .city-where{max-width:100%;font-size:24px;line-height:30px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .city-result.is-focus .city-where{color:var(--solid-mute)}
 .section-place .setting-choice{padding-left:14px;padding-right:14px;gap:10px;font-size:30px;letter-spacing:-.3px}
+
+/* The held app's keys, as a dark pill that reads over any photo or flat background. */
+.lift-bar{position:absolute;z-index:5;left:0;top:0;padding:13px 28px;border-radius:32px;display:none;flex-direction:column;align-items:flex-start;gap:8px;white-space:nowrap;background:rgba(14,12,10,.78);color:#fff;font:500 28px/36px Manrope,Arial,sans-serif;letter-spacing:-.2px;text-shadow:none;pointer-events:none}
+.lift-bar.is-on{display:flex}
+.l-dock .lift-bar{align-items:center}
+.l-list .lift-bar{align-items:flex-end}
+.lift-keys{display:flex;align-items:center;gap:28px}
+.lift-key{display:inline-flex;align-items:center;gap:12px}
+.lift-bar .remote-key{min-width:52px;height:38px;gap:2px;color:#fff}
+.lift-bar .remote-key .ico{width:22px;height:22px;stroke-width:2.4}
+.lift-note{color:#f0c98a}
+@media (prefers-reduced-motion:reduce){.is-lifted .nudge,.ph-move{animation:none!important}}

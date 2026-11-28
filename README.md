@@ -1,4 +1,4 @@
-# FoyerLauncher v1.1.0
+# FoyerLauncher v1.1.1
 
 A calm, uncluttered home screen for smart TVs of many brands, and a way to clear out the bloat they come with: your apps, a photograph and the time, made for the TV remote. An AI agent sets it up with you.
 
@@ -14,7 +14,7 @@ It also clears out what TV makers preinstall. On **Android TV and Google TV sets
 
 Setting it up is done by an **AI coding agent** (such as Claude Code) that reads this repository and works through it with you: it asks for your TV's brand, model and IP address, shows you the apps you could hide, installs FoyerLauncher and hands you your restore script.
 
-On **Android TV and Google TV** it installs as an ordinary app. Nothing on the TV is disabled or uninstalled: the TV's own home screen keeps its role, and a small accessibility service sends the remote's Home button to FoyerLauncher instead. Hold Home to reach the TV's own home screen, and turn the service off to put everything back exactly as it was.
+On **Android TV and Google TV** it installs as an ordinary app. Nothing on the TV is disabled or uninstalled: the TV's own home screen keeps its role, and a small accessibility service sends the remote's Home button to FoyerLauncher instead. The TV's own home screen stays one step away (Back on Home, or Settings), and you can turn the service off to put everything back exactly as it was.
 
 On **Samsung Tizen TVs** it runs as a signed Tizen web app, as it did in [CleanFrame](https://github.com/nthnclrk/CleanFrame), the project it grew from.
 
@@ -36,7 +36,7 @@ On **Samsung Tizen TVs** it runs as a signed Tizen web app, as it did in [CleanF
 - **Typography:** Manrope, Geist, Roboto or Newsreader, with Small, Medium or Large app names.
 - **Focus styles and materials:** glass or type focus; soft, frost or clear-tint glass.
 - **Light and dark over photos:** Settings → Focus → Photo appearance. Auto lets text and glass adapt to each photo; Light lays a pale veil with dark text and white glass; Dark deepens the photo with white text and smoky glass. Plain Light and Dark backgrounds are in Background.
-- **Back and Hold Home** always lead to the TV's own home screen and settings.
+- **Back on Home, or Settings,** always lead to the TV's own home screen and settings.
 - **About:** Settings → About shows the version, What's New and the privacy policy, and links to support the project, the developer's website and the source code, each as a QR code to scan with your phone.
 - **Private by design:** no accounts, analytics, ads or tracking. Settings stay on the TV. See [PRIVACY.md](PRIVACY.md).
 - **Debloat (Android TV, Google TV, Fire TV):** hides preinstalled bloat you choose from a list for your TV's brand. Each app is marked recommended, optional, keep or never from public research with sources; apps that keep the TV working (tuner, inputs, remote, picture and sound, the TV's own home and setup) can't be hidden. See [debloat/](debloat/README.md).
@@ -73,6 +73,14 @@ On **Samsung Tizen TVs** it runs as a signed Tizen web app, as it did in [CleanF
 
 ---
 
+## What's New in 1.1.1
+
+- **The held app shows its keys.** Holding OK on a Home app puts a bar of remote keys beside it (arrows to move, OK to place, an arrow to remove, Back to cancel), with larger arrows on the app itself. In Recently used order the bar says how to move apps.
+- **Home always opens FoyerLauncher** on Android TV, however long it is held. The TV's own home screen is reached from FoyerLauncher: Back on Home, or Settings.
+- **Apps on Home uses icons:** a minus to remove and a plus to add, with the line under the title saying what OK will do.
+- **Install check fixed:** "Home button service is on" now means the TV really started the service.
+- 1.1.0's Home features were confirmed with the remote on a Sony Android TV (Android 12). They have not yet been tried on a Samsung TV.
+
 ## What's New in 1.1.0
 
 - **Hold OK on a Home app** to move it along the row or take it off Home, without opening Settings. A short OK still opens the app.
@@ -82,7 +90,6 @@ On **Samsung Tizen TVs** it runs as a signed Tizen web app, as it did in [CleanF
 - **Inputs as Home tiles** (Android TV).
 - **Weather (Android TV):** today's high and low, and a city chosen with the remote instead of the automatic location.
 - **Fixes from a full project review:** a setup interrupted part-way can still be undone, the Home button check during install is accurate, and the Android app no longer crashes while the TV updates WebView.
-- The new Home features have passed the browser checks but have not yet been confirmed with a real remote on a TV.
 
 ## What's New in 1.0.1
 

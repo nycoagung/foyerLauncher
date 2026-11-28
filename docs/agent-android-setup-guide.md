@@ -129,7 +129,7 @@ Skip this on Fire TV. Ask the owner which they want:
 Then ask the owner to check, with the real remote:
 
 1. Press **Home**: FoyerLauncher opens.
-2. Hold **Home** for about a second: the TV's own home screen opens.
+2. In FoyerLauncher, press **Back** on Home and choose the TV's home (or use Settings → Google TV / Android TV): the TV's own home screen opens. Holding Home does not open it; Home always opens FoyerLauncher.
 3. Open an app from FoyerLauncher, then press Home: FoyerLauncher comes back.
 4. Turn the TV off and on: FoyerLauncher appears shortly after the TV's home screen.
 5. In FoyerLauncher, open Settings → Weather and choose On or Off. Weather is on by default and uses the TV's internet address to find the town; see [PRIVACY.md](../PRIVACY.md).

@@ -11,7 +11,7 @@ npm run check:android
 npm run check:debloat
 ```
 
-`check` validates JavaScript syntax, including both device adapters, package identity/version and bundled resources. It does not contact a TV. `check:browser` uses a fresh Playwright Chromium profile and its own loopback preview. It checks List and Dock navigation, single focus, Home controls, grouped Settings, explicit OK application, applied checkmarks, pending-load cancellation, retries, persistence, all fifteen wallpaper bundles, available fonts, 720p scaling, migrations, the Home editor and honest browser-only launch errors. Reports and screenshots are in ignored `.local/qa/`. A failed assertion exits with a nonzero status.
+`check` validates JavaScript syntax, including both device adapters, package identity, the Tizen and Android versions and bundled resources. It does not contact a TV. `check:browser` uses a fresh Playwright Chromium profile and its own loopback preview. It checks List and Dock navigation, single focus, Home controls, grouped Settings, explicit OK application, applied checkmarks, pending-load cancellation, retries, persistence, all fifteen wallpaper bundles, available fonts, 720p scaling, migrations, the Home editor and honest browser-only launch errors. Reports and screenshots are in ignored `.local/qa/`. A failed assertion exits with a nonzero status.
 
 `check:android` runs the Android TV adapter in the same Chromium preview with a mocked `window.FoyerAndroid` bridge. It never contacts a TV, so it does not test the Android shell, the Home button service or a real TV's apps.
 

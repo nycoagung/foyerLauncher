@@ -1,6 +1,7 @@
 """Serve the actual TV UI and the retained design gallery on this Mac."""
 import argparse
 import io
+import socketserver
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
@@ -11,6 +12,12 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class PreviewServer(ThreadingHTTPServer):
     request_queue_size = 128
+
+    def server_bind(self):
+        # HTTPServer looks up this computer's DNS name here. Nothing uses it, and where reverse DNS is
+        # slow the lookup takes longer than the browser checks wait for the preview to start.
+        socketserver.TCPServer.server_bind(self)
+        self.server_name, self.server_port = self.server_address[:2]
 
 
 class Preview(SimpleHTTPRequestHandler):

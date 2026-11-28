@@ -71,7 +71,11 @@ write_restore
 
 # The system binds the service a moment later.
 for i in 1 2 3 4 5 6 7 8 9 10; do
-  if tv dumpsys accessibility | grep -q "$PKG"; then
+  # Read the whole report first (grep -q closing the pipe early would fail it), and ignore the lines that
+  # name the service whether or not the TV started it: the setting written above, and services still
+  # starting or that failed.
+  bound=$(tv dumpsys accessibility | grep -viE '(enabled|binding|crashed) services' || true)
+  if [[ "$bound" == *"$PKG"* ]]; then
     echo "  ok Home button service is on"
     echo "Done. Press Home on the remote to open FoyerLauncher. Hold Home to open the TV's own home screen."
     echo "To undo everything, run the restore script above."

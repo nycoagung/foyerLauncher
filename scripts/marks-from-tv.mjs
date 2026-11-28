@@ -24,6 +24,10 @@ const REMOVE = (args.find(a => a.startsWith('--remove')) === '--remove' ? args[a
 // Resource names, not file names: shrunk apps rename their files between versions.
 const CONFIG = root + '.local/marks-from-tv.json';
 const work = root + '.local/apks/', out = root + 'app/assets/icons/local/';
+// A mistyped option must stop here, not fall through to reading the TV.
+const unknown = args.filter((a, i) => a !== '--auto' && a !== '--remove' && !a.startsWith('--remove=') && args[i - 1] !== '--remove');
+if (unknown.length) { console.error('Unknown option: ' + unknown.join(' ') + '. Use --auto or --remove <id,id>.'); process.exit(1); }
+if (args.some(a => a.startsWith('--remove')) && !REMOVE) { console.error('--remove needs the mark ids to drop: --remove <id,id>.'); process.exit(1); }
 let MARKS = existsSync(CONFIG) ? JSON.parse(readFileSync(CONFIG, 'utf8')) : [];
 for (const m of MARKS) if (!/^[a-z0-9-]+$/.test(m.id || '') || !m.pkg || !m.res) throw Error('Each mark needs a lower-case id, pkg and res: ' + JSON.stringify(m));
 const save = () => { mkdirSync(root + '.local', { recursive: true }); writeFileSync(CONFIG, JSON.stringify(MARKS, null, 2) + '\n'); };

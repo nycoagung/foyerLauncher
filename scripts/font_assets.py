@@ -6,7 +6,6 @@ to the widget ZIP; they are never copied into app/.
 """
 from pathlib import Path
 import json
-import re
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -33,12 +32,8 @@ PRIVATE_FONTS = [
 
 
 def is_runtime_source(name):
-    """Keep retained rendering tools and legacy layout assets out of the widget."""
-    if name in ['grid.css', 'optics.js']:
-        return False
-    if name.startswith(('assets/grid/', 'assets/vendor/')):
-        return False
-    return not re.fullmatch(r'assets/wallpapers/[^/]+-glass-\d+\.png', name)
+    """Keep hidden and stray files (.DS_Store, .env, editor backups) out of the widget."""
+    return not any(part.startswith('.') or part.endswith(('~', '.bak', '.orig', '.swp')) for part in name.split('/'))
 
 
 def font_overlay(root=ROOT, include_private=True):

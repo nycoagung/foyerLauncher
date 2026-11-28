@@ -36,16 +36,17 @@ public final class MainActivity extends Activity {
 
     private WebView web;
     private Bridge bridge;
-    private boolean resumed;
+    private boolean started;
     private static long lastRendererCrash = -60000;
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
         getWindow().setBackgroundDrawable(new ColorDrawable(Color.BLACK));
         // DEBUG=1 builds can be inspected from Chrome's chrome://inspect.
-        WebView.setWebContentsDebuggingEnabled((getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0);
         bridge = new Bridge(this);
         try {
+            // Inside the try: this call loads WebView too, so it fails the same way when WebView is missing.
+            WebView.setWebContentsDebuggingEnabled((getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0);
             web = new WebView(this);
         } catch (RuntimeException e) {
             // WebView can be missing while Play updates it: hand over to the TV's own home rather than crash.
@@ -80,18 +81,27 @@ public final class MainActivity extends Activity {
     /** Home while FoyerLauncher is already showing returns to its main screen. */
     @Override protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
-        if (resumed && web != null) web.evaluateJavascript("window.FoyerQA && FoyerQA.scene && FoyerQA.scene('home')", null);
+        if (started && web != null) web.evaluateJavascript("window.FoyerQA && FoyerQA.scene && FoyerQA.scene('home')", null);
+    }
+
+    // Started, not resumed: Android 8 and 9 pause a showing activity before handing it a new intent.
+    @Override protected void onStart() {
+        super.onStart();
+        started = true;
+    }
+
+    @Override protected void onStop() {
+        started = false;
+        super.onStop();
     }
 
     @Override protected void onResume() {
         super.onResume();
-        resumed = true;
         HomeKeyService.foyerShown();
         if (web != null) { web.onResume(); web.requestFocus(); }
     }
 
     @Override protected void onPause() {
-        resumed = false;
         if (web != null) web.onPause();
         super.onPause();
     }

@@ -5,6 +5,7 @@
 #   settings  key=value lines for `settings ... secure` (missing means null)
 # FAKE_MODEL_RAW replaces ro.product.model with a value that may hold escapes such as \n (a hostile TV).
 # FAKE_FAIL_PKG makes pm enable/default-state fail for that package; FAKE_NO_A11Y=1 keeps services from binding.
+# FAKE_DROP_PKG makes reading that package's state fail, like a connection lost part-way through a run.
 set -e
 [ "$1" = -s ] && shift 2
 P=$FAKE_TV/packages S=$FAKE_TV/settings
@@ -26,8 +27,10 @@ case "$1 $2" in
   "pm list")
     if [ "${4:-}" = -d ]; then awk '$2 == 2 || $2 == 3 { print "package:" $1 }' "$P"
     else awk '{ print "package:" $1 }' "$P"; fi ;;
-  "dumpsys package") has "$3" || { echo "Unable to find package: $3"; exit 0; }; awk -v p="$3" '$1 == p { print "    versionName=1.0.0"; print "    User 0: ceDataInode=1 installed=true hidden=false stopped=false enabled=" $2 " instant=false" }' "$P" ;;
-  "dumpsys accessibility") [ -n "${FAKE_NO_A11Y:-}" ] && echo "Bound services:{}" || echo "Bound services:{$(setting enabled_accessibility_services)}" ;;
+  "dumpsys package") [ "$3" = "${FAKE_DROP_PKG:-}" ] && { echo "error: closed" >&2; exit 1; }; has "$3" || { echo "Unable to find package: $3"; exit 0; }; awk -v p="$3" '$1 == p { print "    versionName=1.0.0"; print "    User 0: ceDataInode=1 installed=true hidden=false stopped=false enabled=" $2 " instant=false" }' "$P" ;;
+  # Like Android, the report repeats the setting on its own line whether or not the service is bound.
+  "dumpsys accessibility") [ -n "${FAKE_NO_A11Y:-}" ] && echo "Bound services:{}" || echo "Bound services:{$(setting enabled_accessibility_services)}"
+    echo "Enabled services:{$(setting enabled_accessibility_services)}" ;;
   "pm disable-user") pkg=$5; has "$pkg" || { echo "Unknown package: $pkg"; exit 0; }; set_state "$pkg" 3; echo "Package $pkg new state: disabled-user" ;;
   "pm enable") pkg=$5; [ "$pkg" = "${FAKE_FAIL_PKG:-}" ] && { echo "Error: failed"; exit 1; }; set_state "$pkg" 1; echo "Package $pkg new state: enabled" ;;
   "pm default-state") pkg=$5; [ "$pkg" = "${FAKE_FAIL_PKG:-}" ] && { echo "Error: failed"; exit 1; }; set_state "$pkg" 0; echo "Package $pkg new state: default" ;;

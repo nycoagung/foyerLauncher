@@ -111,6 +111,10 @@ final class AmbientPhotos {
             } catch (IOException e) {
                 delete(id);
                 last = e;
+            } catch (RuntimeException | OutOfMemoryError e) {
+                // A photo too large to render must not leave its half-made files in the cache.
+                delete(id);
+                throw e;
             }
         }
         throw last;

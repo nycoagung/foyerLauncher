@@ -13,21 +13,17 @@ assert identity is not None, 'Missing application identity'
 assert identity.get('package') == 'FoyerHome1', 'Keep the installed package identity stable'
 assert identity.get('id') == 'FoyerHome1.FoyerLauncher', 'Keep the installed application ID stable'
 assert manifest.get('version') == json.loads((root / 'package.json').read_text())['version'], 'Manifest/package versions differ'
+android = XML.parse(root / 'android/AndroidManifest.xml').getroot()
+assert android.get('{http://schemas.android.com/apk/res/android}versionName') == manifest.get('version'), 'Android manifest/package versions differ'
 for tag in ['content', 'icon']:
     node = manifest.find('w:' + tag, ns)
     assert node is not None and (app / node.get('src', '')).is_file(), 'Missing ' + tag + ' file'
 assert all((app / name).is_file() for name in ['main.js', 'style.css'])
 for reference in ['assets/wallpapers/catalog.js', 'assets/adaptive-ink.js', 'assets/font-catalog.js']:
     assert (app / reference).is_file(), 'Missing runtime catalogue: ' + reference
-for filename in ['index.html']:
-    source = (app / filename).read_text()
-    pattern = r'(?:src|href)=[\"\']([^\"\']+)' if filename.endswith('.html') else r'from\s+[\"\']([^\"\']+)'
-    for reference in re.findall(pattern, source):
-        if ':' in reference or reference.startswith('$'):
-            continue
+for reference in re.findall(r'(?:src|href)=[\"\']([^\"\']+)', (app / 'index.html').read_text()):
+    if ':' not in reference:
         assert (app / reference).is_file(), 'Missing bundled resource: ' + reference
-        if filename.endswith('.js'):
-            assert reference.startswith(('./', '../')), 'Module imports must be relative paths'
 for css in app.rglob('*.css'):
     for reference in re.findall(r'url\([\"\']?([^\)\"\']+)', css.read_text()):
         if ':' not in reference:

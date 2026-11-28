@@ -2,6 +2,19 @@
 
 ---
 
+## Version 1.1.0
+
+- **Move apps right on Home.** Hold OK on an app to pick it up, then move it along the row and press OK to place it, or take it off Home. Back puts it back. A quick press of OK still opens the app.
+- **Room for twelve apps** on Home, up from nine.
+- **Your clock, your way.** Settings → Clock: 12-hour or 24-hour time, and the date under the clock if you like.
+- **Dim Home when idle.** After 5 or 15 minutes Home fades to just the clock, which moves a little each minute. Any button brings Home back. Off unless you turn it on.
+- **Recently used first.** Settings → Layout → App order can put the app you opened last at the front. Your own arrangement is kept for when you switch back.
+- **Inputs on Home** (Android TV). Add HDMI 1 or any other input to Home like an app, from Apps on Home.
+- **More from the weather** (Android TV): today's high and low, and a city you choose yourself. Settings → Weather → City, then pick the letters with the remote.
+- **Fixes.** An interrupted setup can still be undone, and the Android app is steadier while the TV updates its web component.
+
+---
+
 ## Version 1.0.1
 
 - **Security fixes.** The setup scripts now treat everything your TV reports as plain text, so a tampered TV, or a device pretending to be yours, can't slip a command into your restore script.

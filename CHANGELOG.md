@@ -4,7 +4,7 @@ All notable changes to this app will be documented in this file.
 
 ---
 
-## [Unreleased]
+## [1.1.0] - 2026-11-28
 
 ### Added
 - **Hold OK on a Home app to move or remove it in place.** About 0.6 s picks the app up: move along the row, OK places, Up (Dock) or Right (List) takes it off Home, Back cancels. A short OK opens the app on release. 9 browser checks.

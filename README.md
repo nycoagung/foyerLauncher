@@ -1,4 +1,4 @@
-# FoyerLauncher v1.0.1
+# FoyerLauncher v1.1.0
 
 A calm, uncluttered home screen for smart TVs of many brands, and a way to clear out the bloat they come with: your apps, a photograph and the time, made for the TV remote. An AI agent sets it up with you.
 
@@ -28,9 +28,11 @@ On **Samsung Tizen TVs** it runs as a signed Tizen web app, as it did in [CleanF
 - **Fifteen bundled photographs**, with glass materials rendered ahead of time so the TV never blurs anything live.
 - **Google ambient photos (Android TV, optional):** Settings → Background → Photos → Google ambient streams a random photo from the set Google's ambient mode shows. Only three are kept: the photo on screen, the one before it and the next.
 - **Rotation:** keep one photo, change it each time Home opens, or every minute, 5 minutes, 15 minutes or hour.
-- **Clock in 12-hour time with AM/PM.**
-- **Weather under the clock (Android TV):** current conditions and temperature in °C or °F, located from the TV's internet address or, when that lookup is blocked, its time zone. Can be turned off.
-- **Inputs (Android TV):** switch HDMI and other inputs from Home.
+- **Clock in 12-hour or 24-hour time**, with the date under it if you like (Settings → Clock).
+- **Dim when idle (optional):** after 5 or 15 minutes Home fades to the clock, which moves each minute. Any button brings Home back.
+- **App order:** as you arranged it, or the app you opened last first (Settings → Layout).
+- **Weather under the clock (Android TV):** current conditions and temperature in °C or °F, with today's high and low. Located from the TV's internet address or, when that lookup is blocked, its time zone; or choose the time zone's city or a city of your own in Settings → Weather. Can be turned off.
+- **Inputs (Android TV):** switch HDMI and other inputs from Home, or put an input on Home as a tile of its own.
 - **Typography:** Manrope, Geist, Roboto or Newsreader, with Small, Medium or Large app names.
 - **Focus styles and materials:** glass or type focus; soft, frost or clear-tint glass.
 - **Light and dark over photos:** Settings → Focus → Photo appearance. Auto lets text and glass adapt to each photo; Light lays a pale veil with dark text and white glass; Dark deepens the photo with white text and smoky glass. Plain Light and Dark backgrounds are in Background.
@@ -70,6 +72,17 @@ On **Samsung Tizen TVs** it runs as a signed Tizen web app, as it did in [CleanF
 - **Tizen builds:** the Tizen SDK command-line tools and your own Samsung certificates. See [docs/agent-tv-setup-guide.md](docs/agent-tv-setup-guide.md).
 
 ---
+
+## What's New in 1.1.0
+
+- **Hold OK on a Home app** to move it along the row or take it off Home, without opening Settings. A short OK still opens the app.
+- **Twelve Home apps**, up from nine.
+- **Settings → Clock:** 12-hour or 24-hour time, an optional date line, and dimming Home to a moving clock when idle.
+- **Recently used order** (Settings → Layout → App order), keeping your own arrangement for when you switch back.
+- **Inputs as Home tiles** (Android TV).
+- **Weather (Android TV):** today's high and low, and a city chosen with the remote instead of the automatic location.
+- **Fixes from a full project review:** a setup interrupted part-way can still be undone, the Home button check during install is accurate, and the Android app no longer crashes while the TV updates WebView.
+- The new Home features have passed the browser checks but have not yet been confirmed with a real remote on a TV.
 
 ## What's New in 1.0.1
 

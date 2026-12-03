@@ -1,4 +1,4 @@
-# FoyerLauncher v1.1.1
+# FoyerLauncher v1.1.2
 
 A calm, uncluttered home screen for smart TVs of many brands, and a way to clear out the bloat they come with: your apps, a photograph and the time, made for the TV remote. An AI agent sets it up with you.
 
@@ -72,6 +72,11 @@ On **Samsung Tizen TVs** it runs as a signed Tizen web app, as it did in [CleanF
 - **Tizen builds:** the Tizen SDK command-line tools and your own Samsung certificates. See [docs/agent-tv-setup-guide.md](docs/agent-tv-setup-guide.md).
 
 ---
+
+## What's New in 1.1.2
+
+- **Settings → About:** the Windows-HQ.com code opens [FoyerLauncher's page](https://windows-hq.com/foyerlauncher/), with the setup guide and the other apps, instead of the site's home page.
+- Nothing else changed in how FoyerLauncher looks or works.
 
 ## What's New in 1.1.1
 

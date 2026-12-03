@@ -4,7 +4,7 @@ All notable changes to this app will be documented in this file.
 
 ---
 
-## [Unreleased]
+## [1.1.2] - 2026-12-03
 
 ### Changed
 - **Settings → About:** the Windows-HQ.com code opens FoyerLauncher's own page, `https://windows-hq.com/foyerlauncher/`, with the setup guide and the other apps, instead of the site's home page. Its QR code is regenerated, and the line under it says so.

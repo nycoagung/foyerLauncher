@@ -2,6 +2,12 @@
 
 ---
 
+## Version 1.1.2
+
+- **About takes you to FoyerLauncher's own page.** In Settings → About, the Windows-HQ.com code now opens FoyerLauncher's page on the developer's website, with the setup guide and the other apps.
+
+---
+
 ## Version 1.1.1
 
 - **Clearer when you hold an app.** Hold OK on a Home app and the buttons you can press appear right beside it: arrows to move, OK to place, an arrow to remove, Back to cancel.

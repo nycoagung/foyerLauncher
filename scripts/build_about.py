@@ -19,8 +19,8 @@ LINKS = [
     {'id': 'coffee', 'label': 'Buy me a coffee', 'line': 'Support FoyerLauncher with a small donation through PayPal.',
      'url': 'https://www.paypal.com/donate/?business=UKUTJS6BBACUU&no_recurring=0&item_name=Buy+me+a+coffee+%3A%29&currency_code=AUD',
      'shown': 'paypal.com/donate'},
-    {'id': 'website', 'label': 'Windows-HQ.com', 'line': 'The developer’s website, with other apps and projects.',
-     'url': 'https://windows-hq.com', 'shown': 'windows-hq.com'},
+    {'id': 'website', 'label': 'Windows-HQ.com', 'line': 'FoyerLauncher’s page on the developer’s website, with the setup guide and other apps.',
+     'url': 'https://windows-hq.com/foyerlauncher/', 'shown': 'windows-hq.com/foyerlauncher'},
     {'id': 'source', 'label': 'Source code', 'line': 'FoyerLauncher is free software under the GNU GPL. Get the code, report a problem or suggest a change.',
      'url': 'https://github.com/nycoagung/foyerLauncher', 'shown': 'github.com/nycoagung/foyerLauncher'},
 ]

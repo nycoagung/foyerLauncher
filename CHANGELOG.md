@@ -4,6 +4,13 @@ All notable changes to this app will be documented in this file.
 
 ---
 
+## [Unreleased]
+
+### Changed
+- **Settings → About:** the Windows-HQ.com code opens FoyerLauncher's own page, `https://windows-hq.com/foyerlauncher/`, with the setup guide and the other apps, instead of the site's home page. Its QR code is regenerated, and the line under it says so.
+
+---
+
 ## [1.1.1] - 2026-11-28
 
 Follow-ups from the first run of 1.1.0 on a TV (a Sony BRAVIA, Android 12), where hold OK, moving and removing apps, the Clock settings, the weather city and inputs on Home were confirmed with the remote. After release, 1.1.1 was confirmed on the same TV: Home on a short press and a long hold, the key bar in Dock and List, the Recently used note, the Apps on Home icons and About. Not yet tried on a Samsung TV, or on Android 10 and older.

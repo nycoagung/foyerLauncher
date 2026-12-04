@@ -5,6 +5,8 @@
 #   settings  key=value lines for `settings ... secure` (missing means null)
 # FAKE_MODEL_RAW replaces ro.product.model with a value that may hold escapes such as \n (a hostile TV).
 # FAKE_FAIL_PKG makes pm enable/default-state fail for that package; FAKE_NO_A11Y=1 keeps services from binding.
+# FAKE_A11Y_LABEL is the bound service's name as the TV prints it (Android 10 cuts it short, and shows the
+# component instead of the label just after an update).
 # FAKE_OLD_A11Y=1 prints the bound services the way Android 10 and older do: "services:{...}]".
 # FAKE_DROP_PKG makes reading that package's state fail, like a connection lost part-way through a run.
 set -e
@@ -34,7 +36,7 @@ case "$1 $2" in
   "dumpsys accessibility") open="     Bound services:{" close="}"
     [ -z "${FAKE_OLD_A11Y:-}" ] || { open="           services:{"; close="}]"; }
     case "${FAKE_NO_A11Y:+none}:$(setting enabled_accessibility_services)" in
-      :*io.github.nycoagung.foyerlauncher/*) echo "${open}Service[label=FoyerLauncher Home button, feedbackType[FEEDBACK_GENERIC], capabilities=8]${close}" ;;
+      :*io.github.nycoagung.foyerlauncher/*) echo "${open}Service[label=${FAKE_A11Y_LABEL:-FoyerLauncher Home button}, feedbackType[FEEDBACK_GENERIC], capabilities=8]${close}" ;;
       *) echo "${open}${close}" ;;
     esac
     echo "     Enabled services:{{$(setting enabled_accessibility_services)}}"

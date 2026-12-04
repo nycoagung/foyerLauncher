@@ -106,6 +106,13 @@ tv sony6 "$SONY" com.sony.dtv.sonyselect:0
 check "an older Android's report of a running service is recognised" "says 'Home button service is on'"
 (cd "$WORK/repo" && FAKE_OLD_A11Y=1 FAKE_NO_A11Y=1 android/install.sh) > "$WORK/out" 2>&1
 check "and its report without the service is not" "says 'did not start yet'"
+# Seen on an Android 10 TV: the name is cut short, and is the component just after an update.
+for label in 'FoyerLauncher Home but…' 'io.github.nycoagung.foye…'; do
+  (cd "$WORK/repo" && FAKE_A11Y_LABEL=$label android/install.sh) > "$WORK/out" 2>&1
+  check "a running service named '$label' is recognised" "says 'Home button service is on'"
+done
+(cd "$WORK/repo" && FAKE_A11Y_LABEL='Some other service' android/install.sh) > "$WORK/out" 2>&1
+check "another app's bound service is not taken for FoyerLauncher's" "says 'did not start yet'"
 
 # A TV without a real serial number is told apart by its Android ID.
 tv noserial "ro.product.brand=Sony ro.product.manufacturer=Sony ro.product.model=BRAVIA+Test ro.serialno=0123456789ABCDEF" com.sony.dtv.sonyselect:0

@@ -72,11 +72,13 @@ write_restore
 
 # The system binds the service a moment later.
 for i in 1 2 3 4 5 6 7 8 9 10; do
-  # Only the report's list of bound services says the TV started the service: "Bound services:{...}", or
-  # plain "services:{...}" before Android 11. It names a service by its label; other lines ("Enabled
-  # services", app lists) name the package whether or not it is running.
-  bound=$(tv dumpsys accessibility | awk '/^[[:space:]]*(Bound )?services:\{/ { on = 1 } on { print } on && /\}\]?[[:space:]]*$/ { exit }' || true)
-  if [[ "$bound" == *"$LABEL"* || "$bound" == *"$PKG"* ]]; then
+  # Only the report's list of bound services says the TV started the service: the lines from "Bound
+  # services:{" (plain "services:{" before Android 11) to the next heading. Other lines ("Enabled
+  # services", app lists) name the package whether or not it is running. A bound service is named by its
+  # label, or by its component just after an update, and Android 10 cuts either short ("FoyerLauncher
+  # Home but…", "io.github.nycoagung.foye…"), so only the start of each is looked for.
+  bound=$(tv dumpsys accessibility | awk '/^[[:space:]]*(Bound )?services:\{/ { on = 1; print; next } on && /services:\{/ { exit } on { print }' || true)
+  if [[ "$bound" == *"label=${LABEL:0:13}"* || "$bound" == *"label=${PKG:0:16}"* ]]; then
     echo "  ok Home button service is on"
     echo "Done. Press Home on the remote to open FoyerLauncher. The TV's own home screen is in FoyerLauncher: Back on Home, or Settings."
     echo "To undo everything, run the restore script above."

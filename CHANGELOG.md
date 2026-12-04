@@ -4,6 +4,13 @@ All notable changes to this app will be documented in this file.
 
 ---
 
+## [Unreleased]
+
+### Fixed
+- **`android/install.sh` on Android 10.** After a successful install it printed "The Home button service did not start yet" and exited with an error although the service was running. Android 10 shortens the service's name in its accessibility report ("FoyerLauncher Home but…") and, just after an update, shows a shortened package name instead; the check looked for the full name. It now reads only the bound-services entry and matches the start of either name. Seen and confirmed on a Sony BRAVIA (Android 10) and re-checked on one running Android 12; the plain "services:" heading of Android 9 and older is from the Android source, not from a TV. The app is unchanged.
+
+---
+
 ## [1.1.2] - 2026-12-03
 
 ### Changed
